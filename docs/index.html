@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESS timesheet MCP</title>
+<meta name="description" content="An MCP server that fills BreezingMinds ESS timesheets from Claude, Codex, Antigravity or OpenCode.">
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b6861; --line: #e4e1da;
+    --card: #ffffff; --code: #f3f1ec; --accent: #2f5d50; --accent-fg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --fg: #ecebe7; --muted: #9d9a93; --line: #2c2b29;
+      --card: #1c1c1a; --code: #232321; --accent: #8cc4b2; --accent-fg: #10201b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 24px 96px; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h2 { font-size: 1.25rem; margin: 56px 0 12px; letter-spacing: -0.01em; }
+  h3 { font-size: 1rem; margin: 24px 0 8px; }
+  p, li { color: var(--fg); }
+  .lede { color: var(--muted); font-size: 1.1rem; margin: 0 0 28px; }
+  a { color: var(--accent); }
+  code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  .block { position: relative; background: var(--code); border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; }
+  .block pre { margin: 0; padding: 14px 16px; padding-right: 76px; overflow-x: auto; white-space: pre; }
+  .block pre.wrap { white-space: pre-wrap; word-break: break-word; }
+  .block code { background: none; padding: 0; font-size: 0.86rem; }
+  .copy {
+    position: absolute; top: 8px; right: 8px; font: 500 0.78rem/1 inherit;
+    background: var(--card); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 10px; cursor: pointer;
+  }
+  .copy:hover { border-color: var(--muted); }
+  .copy:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 20px 8px; }
+  .hero p { margin: 0 0 4px; font-weight: 600; }
+  .hero .hint { color: var(--muted); font-size: 0.9rem; font-weight: 400; margin: 0 0 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 4px; }
+  .tabs button {
+    font: 500 0.9rem/1 inherit; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+    background: transparent; color: var(--fg); border: 1px solid var(--line);
+  }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .muted { color: var(--muted); font-size: 0.92rem; }
+  ol, ul { padding-left: 22px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+  td { border-top: 1px solid var(--line); padding: 10px 8px 10px 0; vertical-align: top; }
+  td:first-child { white-space: nowrap; padding-right: 16px; }
+  footer { margin-top: 64px; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); padding-top: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ESS timesheet MCP</h1>
+  <p class="lede">Fill BreezingMinds ESS timesheets by asking your coding agent. It runs on your machine and signs in as you, in a browser window you control.</p>
+
+  <div class="hero">
+    <p>Set it up in one step</p>
+    <p class="hint">Paste this into Claude Code, Codex, Antigravity or OpenCode:</p>
+    <div class="block"><pre class="wrap"><code id="agent-prompt">Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/ess-timesheet-mcp/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the ess-timesheet MCP server for me.</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+
+  <h2>Then sign in once</h2>
+  <ol>
+    <li>Restart your client so it loads the server.</li>
+    <li>Run the <code>login</code> slash command (Claude Code: <code>/mcp__ess-timesheet__login</code>) or ask <em>“log in to ESS”</em>. Sign in in the browser window that opens. Later logins are silent.</li>
+    <li>Ask for your timesheet, for example <em>“fill today’s timesheet for UKG - Agentic AI: 7h coding on the admin UI, 2h bug fixing”</em>. It previews the entry first and only posts once you confirm.</li>
+  </ol>
+
+  <h2>Set it up by hand</h2>
+  <p>Needs <a href="https://docs.astral.sh/uv/">uv</a>. Install the browser it drives:</p>
+  <div class="block"><pre><code>uvx --from git+https://github.com/Chitresh-code/ess-timesheet-mcp playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div>
+  <p>Then add the server to your client:</p>
+
+  <div class="tabs" role="tablist" aria-label="Client">
+    <button role="tab" aria-selected="true" aria-controls="p-claude-code" id="t-claude-code">Claude Code</button>
+    <button role="tab" aria-selected="false" aria-controls="p-claude-desktop" id="t-claude-desktop" tabindex="-1">Claude Desktop</button>
+    <button role="tab" aria-selected="false" aria-controls="p-codex" id="t-codex" tabindex="-1">Codex</button>
+    <button role="tab" aria-selected="false" aria-controls="p-antigravity" id="t-antigravity" tabindex="-1">Antigravity</button>
+    <button role="tab" aria-selected="false" aria-controls="p-opencode" id="t-opencode" tabindex="-1">OpenCode</button>
+  </div>
+
+  <section class="panel" role="tabpanel" id="p-claude-code" aria-labelledby="t-claude-code">
+    <div class="block"><pre><code>claude mcp add --scope user ess-timesheet -- uvx --from git+https://github.com/Chitresh-code/ess-timesheet-mcp ess-timesheet-mcp</code></pre><button class="copy" type="button">Copy</button></div>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-claude-desktop" aria-labelledby="t-claude-desktop" hidden>
+    <p class="muted">Settings → Developer → Edit Config, add under <code>mcpServers</code>:</p>
+    <div class="block"><pre><code>"ess-timesheet": {
+  "command": "uvx",
+  "args": ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+}</code></pre><button class="copy" type="button">Copy</button></div>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-codex" aria-labelledby="t-codex" hidden>
+    <p class="muted">Append to <code>~/.codex/config.toml</code>. The timeout covers the first interactive login.</p>
+    <div class="block"><pre><code>[mcp_servers.ess-timesheet]
+command = "uvx"
+args = ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</button></div>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-antigravity" aria-labelledby="t-antigravity" hidden>
+    <p class="muted">Agent panel → <code>...</code> → MCP Servers → Manage MCP Servers → View raw config, add under <code>mcpServers</code>:</p>
+    <div class="block"><pre><code>"ess-timesheet": {
+  "command": "uvx",
+  "args": ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+}</code></pre><button class="copy" type="button">Copy</button></div>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-opencode" aria-labelledby="t-opencode" hidden>
+    <p class="muted">Add under <code>mcp</code> in <code>~/.config/opencode/opencode.json</code>:</p>
+    <div class="block"><pre><code>"ess-timesheet": {
+  "type": "local",
+  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"],
+  "enabled": true
+}</code></pre><button class="copy" type="button">Copy</button></div>
+  </section>
+
+  <h2>Tools</h2>
+  <table>
+    <tr><td><code>login</code></td><td>Reuses your saved session silently; otherwise opens a browser and waits up to 5 minutes for you to sign in.</td></tr>
+    <tr><td><code>get_timesheet_options</code></td><td>Your projects, categories, and each project’s shifts and locked dates.</td></tr>
+    <tr><td><code>submit_timesheet</code></td><td>One day’s rows for a project: category, hours, task detail. Previews by default; posts only with <code>dry_run=false</code>.</td></tr>
+  </table>
+
+  <h2>Privacy</h2>
+  <ul>
+    <li>Your password is never seen or stored by the server or the agent; you type it into the real sign-in page.</li>
+    <li>The browser profile and session cookies stay in <code>~/.ess-timesheet/</code> on your machine. Delete that folder to sign out.</li>
+    <li>The only network traffic is to ESS and its sign-in service.</li>
+  </ul>
+
+  <h2>Update</h2>
+  <div class="block"><pre><code>uvx --refresh --from git+https://github.com/Chitresh-code/ess-timesheet-mcp ess-timesheet-mcp --selfcheck</code></pre><button class="copy" type="button">Copy</button></div>
+  <p class="muted">Then restart your client.</p>
+
+  <footer>Source and issues: <a href="https://github.com/Chitresh-code/ess-timesheet-mcp">github.com/Chitresh-code/ess-timesheet-mcp</a>. Not an official BreezingMinds product.</footer>
+</main>
+<script>
+  document.querySelectorAll(".copy").forEach(btn => btn.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(btn.previousElementSibling.innerText);
+    btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1500);
+  }));
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const select = t => tabs.forEach(x => {
+    const on = x === t;
+    x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+    document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(t));
+    t.addEventListener("keydown", e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); }
+    });
+  });
+</script>
+</body>
+</html>

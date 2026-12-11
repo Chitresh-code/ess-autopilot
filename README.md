@@ -9,6 +9,18 @@ Because Chromium drops session-only cookies on close, breezingminds cookies are 
 `~/.ess-timesheet/cookies.json` (mode 0600). Treat that file like a password; delete it to log out.
 Nothing leaves your machine except requests to ESS.
 
+Docs: https://chitresh-code.github.io/ess-timesheet-mcp/
+
+## Quick setup with your coding agent
+
+Paste this into Claude Code, Codex, Antigravity or OpenCode:
+
+```text
+Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/ess-timesheet-mcp/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the ess-timesheet MCP server for me.
+```
+
+Or set it up by hand with the steps below.
+
 ## Tools
 
 1. `login` – silent re-login if possible; otherwise opens a browser window and waits up to 5 min for you to sign in.
