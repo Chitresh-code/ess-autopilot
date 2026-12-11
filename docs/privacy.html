@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and security | QPilot</title>
+<meta name="description" content="What QPilot stores and where.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site"><div class="bar">
+<a class="brand" href="index.html"><svg viewBox="0 0 100 100" width="30" height="30" aria-hidden="true"><polygon points="50,8 86.4,29 86.4,71 50,92 13.6,71 13.6,29" fill="#41B76C" stroke="#41B76C" stroke-width="10" stroke-linejoin="round"/><circle cx="48" cy="48" r="20" fill="none" stroke="#fff" stroke-width="9"/><polygon points="76,76 66,52 52,66" fill="#fff"/></svg><span>QPilot</span></a>
+<nav class="main" aria-label="Main"><a href="install.html">Get started</a><a href="timesheets.html">Guides</a><a href="reference.html">Reference</a><a href="troubleshooting.html" aria-current="page">Help</a></nav>
+<a class="gh" href="https://github.com/Chitresh-code/qpilot-local">GitHub</a>
+</div></header>
+<div class="layout">
+<nav class="side" aria-label="Help"><p class="label">Help</p><a href="troubleshooting.html">Troubleshooting</a><a href="privacy.html" aria-current="page">Privacy and security</a><a href="faq.html">Questions</a><a href="whats-new.html">What's new</a></nav>
+<main class="doc" id="content">
+<p class="crumb">Help / Privacy and security</p>
+<h1>Privacy and security</h1>
+<p class="lede">What QPilot keeps, where it keeps it, and what it never sees.</p>
+<h2 id="password">Your password</h2>
+<p>QPilot never sees, asks for or stores your password. You type it on the real Microsoft sign-in page in a browser window.</p>
+<h2 id="computer">On your computer</h2>
+<p>Everything QPilot needs for ESS stays in the <code>.qpilot</code> folder in your home folder, readable only by you:</p>
+<ul><li>A browser profile that keeps you signed in to ESS.</li><li>Your ESS session cookies.</li><li>A session key for the QPilot server.</li></ul>
+<p>Delete that folder to sign out everywhere.</p>
+<h2 id="server">On the QPilot server</h2>
+<p>To read your calendar and Teams, the QPilot server run by Quarks keeps your Microsoft sign-in tokens, encrypted. It reads your calendar, chats and transcripts only when you ask, and does not store them. It has no access to ESS.</p>
+<h2 id="assistant">Your AI assistant</h2>
+<p>What QPilot finds, such as a timesheet or a chat summary, goes into your conversation, and from there to your assistant's provider, like anything else you type in the chat.</p>
+<h2 id="writes">Nothing goes out without you</h2>
+<p>Every timesheet, edit, leave request and attendance correction is shown to you first and only sent after you say yes. QPilot cannot send Teams messages or email at all.</p>
+<nav class="pager" aria-label="Pages"><a href="troubleshooting.html"><span>Previous</span>Troubleshooting</a><a class="next" href="faq.html"><span>Next</span>Questions</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="label">On this page</p><a href="#password">Your password</a><a href="#computer">On your computer</a><a href="#server">On the QPilot server</a><a href="#assistant">Your AI assistant</a><a href="#writes">Nothing goes out without you</a></aside>
+</div>
+<footer class="site"><div class="bar">
+<span>QPilot is built at Quarks. Not an official BreezingMinds product.</span>
+<nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="troubleshooting.html">Help</a><a href="https://github.com/Chitresh-code/qpilot-local/blob/main/CHANGELOG.md">Release notes</a><a href="https://github.com/Chitresh-code/qpilot-local">Source</a></nav>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 ---
 name: unread
-description: Summarise the user's unread Microsoft Teams chats. Use when the user runs /unread or asks what they missed in Teams.
+description: Sum up your unread Teams chats, with anything that needs your reply first. Use when the user runs /unread or asks what they missed in Teams.
 argument-hint: "[since, default last 24 hours]"
 ---
 

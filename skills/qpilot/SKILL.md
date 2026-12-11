@@ -1,6 +1,6 @@
 ---
 name: qpilot
-description: Rules for the qpilot tools (BreezingMinds ESS timesheets, leave and attendance; Quarks calendar, meetings and Teams chats). Use whenever a qpilot tool is called or the user asks about ESS, timesheets, leave, attendance, their calendar, meetings or Teams chats.
+description: How to use QPilot safely for ESS timesheets, leave and attendance, and for the Quarks calendar, meetings and Teams chats. Use whenever a qpilot tool is called or the user asks about ESS, timesheets, leave, attendance, their calendar, meetings or Teams chats.
 user-invocable: false
 ---
 

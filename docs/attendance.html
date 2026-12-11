@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance | QPilot</title>
+<meta name="description" content="Review attendance and request corrections in ESS with QPilot.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site"><div class="bar">
+<a class="brand" href="index.html"><svg viewBox="0 0 100 100" width="30" height="30" aria-hidden="true"><polygon points="50,8 86.4,29 86.4,71 50,92 13.6,71 13.6,29" fill="#41B76C" stroke="#41B76C" stroke-width="10" stroke-linejoin="round"/><circle cx="48" cy="48" r="20" fill="none" stroke="#fff" stroke-width="9"/><polygon points="76,76 66,52 52,66" fill="#fff"/></svg><span>QPilot</span></a>
+<nav class="main" aria-label="Main"><a href="install.html">Get started</a><a href="timesheets.html" aria-current="page">Guides</a><a href="reference.html">Reference</a><a href="troubleshooting.html">Help</a></nav>
+<a class="gh" href="https://github.com/Chitresh-code/qpilot-local">GitHub</a>
+</div></header>
+<div class="layout">
+<nav class="side" aria-label="Guides"><p class="label">Guides</p><a href="timesheets.html">Timesheets</a><a href="leave.html">Leave</a><a href="attendance.html" aria-current="page">Attendance</a><a href="teams.html">Teams and meetings</a></nav>
+<main class="doc" id="content">
+<p class="crumb">Guides / Attendance</p>
+<h1>Attendance</h1>
+<p class="lede">Find the days with a missed punch or short hours, and ask for a correction in one go.</p>
+<h2 id="find">Find days that need fixing</h2>
+<div class="say">"Which days this month need fixing?"</div>
+<p>QPilot looks at your month and lists each weekday that needs a correction: days marked absent, a missing out punch, or fewer hours than your shift. It also shows a count of days by status.</p>
+<p>By default a full day is 8 hours. If your project has a different shift, name the project and QPilot judges by that shift.</p>
+<h2 id="fix">Ask for a correction</h2>
+<div class="say">"Fix 3 December: in at 9:30, out at 6:30, forgot to punch out"</div>
+<p>QPilot suggests times for each day it found, but they are estimates. Check them before you agree. You can fix the in time, the out time or both. Corrections go to your manager for approval.</p>
+<div class="note"><p>Nothing is filed or sent until you say yes. QPilot shows you exactly what it will send first.</p></div>
+<h2 id="limits">Good to know</h2>
+<ul><li>Only past weekdays can be corrected.</li><li>Times are in 24-hour or plain form, such as 18:30 or 6:30 pm.</li></ul>
+<nav class="pager" aria-label="Pages"><a href="leave.html"><span>Previous</span>Leave</a><a class="next" href="teams.html"><span>Next</span>Teams and meetings</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="label">On this page</p><a href="#find">Find days that need fixing</a><a href="#fix">Ask for a correction</a><a href="#limits">Good to know</a></aside>
+</div>
+<footer class="site"><div class="bar">
+<span>QPilot is built at Quarks. Not an official BreezingMinds product.</span>
+<nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="troubleshooting.html">Help</a><a href="https://github.com/Chitresh-code/qpilot-local/blob/main/CHANGELOG.md">Release notes</a><a href="https://github.com/Chitresh-code/qpilot-local">Source</a></nav>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

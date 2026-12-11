@@ -1,6 +1,6 @@
 ---
 name: timesheet
-description: Fill a day's BreezingMinds ESS timesheet from the user's meetings. Use when the user runs /timesheet or asks to fill, log or file their timesheet.
+description: Fill in a day's ESS timesheet from your meetings, and file it once you approve. Use when the user runs /timesheet or asks to fill, log or file their timesheet.
 argument-hint: "[date, default today]"
 ---
 

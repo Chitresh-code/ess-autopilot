@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install | QPilot</title>
+<meta name="description" content="Install QPilot in Claude Desktop, Claude Code, Codex, GitHub Copilot, VS Code, Antigravity or OpenCode.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site"><div class="bar">
+<a class="brand" href="index.html"><svg viewBox="0 0 100 100" width="30" height="30" aria-hidden="true"><polygon points="50,8 86.4,29 86.4,71 50,92 13.6,71 13.6,29" fill="#41B76C" stroke="#41B76C" stroke-width="10" stroke-linejoin="round"/><circle cx="48" cy="48" r="20" fill="none" stroke="#fff" stroke-width="9"/><polygon points="76,76 66,52 52,66" fill="#fff"/></svg><span>QPilot</span></a>
+<nav class="main" aria-label="Main"><a href="install.html" aria-current="page">Get started</a><a href="timesheets.html">Guides</a><a href="reference.html">Reference</a><a href="troubleshooting.html">Help</a></nav>
+<a class="gh" href="https://github.com/Chitresh-code/qpilot-local">GitHub</a>
+</div></header>
+<div class="layout">
+<nav class="side" aria-label="Get started"><p class="label">Get started</p><a href="install.html" aria-current="page">Install</a><a href="sign-in.html">Sign in</a><a href="first-timesheet.html">Your first timesheet</a><a href="updates.html">Staying up to date</a></nav>
+<main class="doc" id="content">
+<p class="crumb">Get started / Install</p>
+<h1>Install</h1>
+<p class="lede">Pick the app you use. Setup takes a few minutes, and you only do it once.</p>
+<h2 id="before">Before you start</h2>
+<p>You need a Quarks account with access to ESS. Claude Desktop needs nothing else. The other apps also need uv; the steps below include it, and on Windows or Linux see <a href="https://docs.astral.sh/uv/getting-started/installation/">how to install uv</a>.</p>
+<h2 id="app">Which app do you use?</h2>
+<div class="tabs" role="tablist" aria-label="Your app"><button role="tab" id="t-desktop" aria-controls="p-desktop" aria-selected="true">Claude Desktop</button><button role="tab" id="t-code" aria-controls="p-code" aria-selected="false" tabindex="-1">Claude Code</button><button role="tab" id="t-codex" aria-controls="p-codex" aria-selected="false" tabindex="-1">Codex</button><button role="tab" id="t-copilot" aria-controls="p-copilot" aria-selected="false" tabindex="-1">GitHub Copilot</button><button role="tab" id="t-vscode" aria-controls="p-vscode" aria-selected="false" tabindex="-1">VS Code</button><button role="tab" id="t-antigravity" aria-controls="p-antigravity" aria-selected="false" tabindex="-1">Antigravity</button><button role="tab" id="t-opencode" aria-controls="p-opencode" aria-selected="false" tabindex="-1">OpenCode</button></div><section class="panel" role="tabpanel" id="p-desktop" aria-labelledby="t-desktop"><h3>Claude Desktop</h3><p>Easiest. Nothing else to install.</p><ol><li>Download the <a href="https://github.com/Chitresh-code/qpilot-local/releases/latest/download/qpilot.mcpb">QPilot extension</a> (qpilot.mcpb).</li><li>Open the file. Claude shows the extension; click Install.</li><li>Restart Claude. The first start takes a few minutes while it downloads what QPilot needs.</li></ol></section><section class="panel" role="tabpanel" id="p-code" aria-labelledby="t-code" hidden><h3>Claude Code</h3><p>Adds the /timesheet and /unread commands.</p><ol><li>Install uv, a small free tool that runs QPilot, and the browser QPilot drives. On a Mac:<div class="block"><pre><code>brew install uv
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div></li><li>Type these two lines in Claude Code, one at a time.<div class="block"><pre><code>/plugin marketplace add Chitresh-code/qpilot-local#release
+/plugin install qpilot@qpilot</code></pre><button class="copy" type="button">Copy</button></div></li><li>Restart Claude Code. If you added QPilot before with <code>claude mcp add</code>, remove that first with <code>claude mcp remove qpilot --scope user</code>.</li></ol></section><section class="panel" role="tabpanel" id="p-codex" aria-labelledby="t-codex" hidden><h3>Codex</h3><p>Adds the /timesheet and /unread commands.</p><ol><li>Install uv, a small free tool that runs QPilot, and the browser QPilot drives. On a Mac:<div class="block"><pre><code>brew install uv
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div></li><li>Add the QPilot plugin source.<div class="block"><pre><code>codex plugin marketplace add Chitresh-code/qpilot-local@release</code></pre><button class="copy" type="button">Copy</button></div></li><li>Open <code>/plugins</code> in Codex and install QPilot.</li><li>Give the first sign-in time to finish: add this to <code>~/.codex/config.toml</code>, then restart Codex.<div class="block"><pre><code>[mcp_servers.qpilot]
+tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</button></div></li></ol></section><section class="panel" role="tabpanel" id="p-copilot" aria-labelledby="t-copilot" hidden><h3>GitHub Copilot</h3><p>For the Copilot command line app.</p><ol><li>Install uv, a small free tool that runs QPilot, and the browser QPilot drives. On a Mac:<div class="block"><pre><code>brew install uv
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div></li><li>Run these two lines in your terminal.<div class="block"><pre><code>copilot plugin marketplace add Chitresh-code/qpilot-local
+copilot plugin install qpilot@qpilot</code></pre><button class="copy" type="button">Copy</button></div></li><li>Start Copilot again.</li></ol></section><section class="panel" role="tabpanel" id="p-vscode" aria-labelledby="t-vscode" hidden><h3>VS Code</h3><p>Works with Copilot Chat. Not yet tested by the QPilot team.</p><ol><li>Install uv, a small free tool that runs QPilot, and the browser QPilot drives. On a Mac:<div class="block"><pre><code>brew install uv
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div></li><li>Open the Command Palette and choose MCP: Open User Configuration.</li><li>Add this under <code>servers</code>, then save.<div class="block"><pre><code>&quot;qpilot&quot;: {
+  &quot;type&quot;: &quot;stdio&quot;,
+  &quot;command&quot;: &quot;uvx&quot;,
+  &quot;args&quot;: [&quot;--from&quot;, &quot;git+https://github.com/Chitresh-code/qpilot-local@release&quot;, &quot;qpilot&quot;]
+}</code></pre><button class="copy" type="button">Copy</button></div></li></ol></section><section class="panel" role="tabpanel" id="p-antigravity" aria-labelledby="t-antigravity" hidden><h3>Antigravity</h3><p>Adds the /timesheet and /unread commands.</p><ol><li>Install uv, a small free tool that runs QPilot, and the browser QPilot drives. On a Mac:<div class="block"><pre><code>brew install uv
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div></li><li>Run this in your terminal.<div class="block"><pre><code>agy plugin install https://github.com/Chitresh-code/qpilot-local</code></pre><button class="copy" type="button">Copy</button></div></li><li>Restart Antigravity.</li></ol></section><section class="panel" role="tabpanel" id="p-opencode" aria-labelledby="t-opencode" hidden><h3>OpenCode</h3><p>Add QPilot to your OpenCode settings.</p><ol><li>Install uv, a small free tool that runs QPilot, and the browser QPilot drives. On a Mac:<div class="block"><pre><code>brew install uv
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div></li><li>Open <code>~/.config/opencode/opencode.json</code> and add this under <code>mcp</code>.<div class="block"><pre><code>&quot;qpilot&quot;: {
+  &quot;type&quot;: &quot;local&quot;,
+  &quot;command&quot;: [&quot;uvx&quot;, &quot;--from&quot;, &quot;git+https://github.com/Chitresh-code/qpilot-local@release&quot;, &quot;qpilot&quot;],
+  &quot;enabled&quot;: true
+}</code></pre><button class="copy" type="button">Copy</button></div></li><li>For the /timesheet and /unread commands, copy the <code>skills</code> folders from the QPilot repository into <code>~/.agents/skills/</code>.</li><li>Restart OpenCode.</li></ol></section>
+<h2 id="assistant">Or let your assistant do it</h2>
+<p>In any app that can run commands, paste this and it follows the same steps for you, asking before it installs anything.</p>
+<div class="block"><pre><code>Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/qpilot-local/refs/heads/release/AGENT_INSTRUCTIONS.md to set up QPilot for me.</code></pre><button class="copy" type="button">Copy</button></div>
+<div class="note"><p>Installed? Next, <a href="sign-in.html">sign in once</a> with your Quarks account. It covers ESS and Teams together.</p></div>
+<nav class="pager" aria-label="Pages"><a class="next" href="sign-in.html"><span>Next</span>Sign in</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><p class="label">On this page</p><a href="#before">Before you start</a><a href="#app">Which app do you use?</a><a href="#assistant">Let your assistant do it</a></aside>
+</div>
+<footer class="site"><div class="bar">
+<span>QPilot is built at Quarks. Not an official BreezingMinds product.</span>
+<nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="troubleshooting.html">Help</a><a href="https://github.com/Chitresh-code/qpilot-local/blob/main/CHANGELOG.md">Release notes</a><a href="https://github.com/Chitresh-code/qpilot-local">Source</a></nav>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

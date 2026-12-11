@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.6.2] - 2026-12-12
+
+### Changed
+
+- New docs site at https://chitresh-code.github.io/qpilot-local/ with Get started, Guides, Reference and Help sections: install for every app, sign in, your first timesheet, staying up to date, guides for timesheets, leave, attendance and Teams, every command and tool in plain words, troubleshooting, privacy, questions and what's new.
+- The README is now a short pitch with the logo and links to the site; per-app install steps moved to the site.
+- Plain-language descriptions for the `/timesheet`, `/unread` and `qpilot` skills, and a friendlier last step in the agent setup instructions.
+
+### Added
+
+- `scripts/build_docs.py` generates the docs pages, so every page shares one header, sidebar and footer.
+
 ## [3.6.1] - 2026-12-12
 
 ### Changed

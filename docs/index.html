@@ -4,194 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QPilot</title>
+<meta name="description" content="QPilot is the work assistant for Quarks: fill timesheets, apply for leave, fix attendance and catch up on Teams by asking Claude, Codex, GitHub Copilot, Antigravity or OpenCode.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="An MCP server that fills BreezingMinds ESS timesheets, leave and attendance corrections from Claude, Codex, GitHub Copilot, Antigravity or OpenCode.">
-<style>
-  :root {
-    --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b6861; --line: #e4e1da;
-    --card: #ffffff; --code: #f3f1ec; --accent: #2f5d50; --accent-fg: #ffffff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #151514; --fg: #ecebe7; --muted: #9d9a93; --line: #2c2b29;
-      --card: #1c1c1a; --code: #232321; --accent: #8cc4b2; --accent-fg: #10201b;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font: 16px/1.6 ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 64px 24px 96px; }
-  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.02em; }
-  h2 { font-size: 1.25rem; margin: 56px 0 12px; letter-spacing: -0.01em; }
-  h3 { font-size: 1rem; margin: 24px 0 8px; }
-  p, li { color: var(--fg); }
-  .lede { color: var(--muted); font-size: 1.1rem; margin: 0 0 28px; }
-  a { color: var(--accent); }
-  code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
-  .block { position: relative; background: var(--code); border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; }
-  .block pre { margin: 0; padding: 14px 16px; padding-right: 76px; overflow-x: auto; white-space: pre; }
-  .block pre.wrap { white-space: pre-wrap; word-break: break-word; }
-  .block code { background: none; padding: 0; font-size: 0.86rem; }
-  .copy {
-    position: absolute; top: 8px; right: 8px; font: 500 0.78rem/1 inherit;
-    background: var(--card); color: var(--fg); border: 1px solid var(--line);
-    border-radius: 6px; padding: 6px 10px; cursor: pointer;
-  }
-  .copy:hover { border-color: var(--muted); }
-  .copy:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .hero { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 20px 8px; }
-  .hero p { margin: 0 0 4px; font-weight: 600; }
-  .hero .hint { color: var(--muted); font-size: 0.9rem; font-weight: 400; margin: 0 0 12px; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 4px; }
-  .tabs button {
-    font: 500 0.9rem/1 inherit; padding: 8px 12px; border-radius: 999px; cursor: pointer;
-    background: transparent; color: var(--fg); border: 1px solid var(--line);
-  }
-  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .muted { color: var(--muted); font-size: 0.92rem; }
-  ol, ul { padding-left: 22px; }
-  table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
-  td { border-top: 1px solid var(--line); padding: 10px 8px 10px 0; vertical-align: top; }
-  td:first-child { white-space: nowrap; padding-right: 16px; }
-  footer { margin-top: 64px; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--line); padding-top: 20px; }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<main>
-  <h1>QPilot</h1>
-  <p class="lede">Your work assistant at Quarks. Ask your AI assistant to fill your timesheet from your meetings, apply for leave, fix attendance or catch you up on Teams. Nothing is filed or sent until you say yes, and you sign in yourself in a normal browser window.</p>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site"><div class="bar">
+<a class="brand" href="index.html"><svg viewBox="0 0 100 100" width="30" height="30" aria-hidden="true"><polygon points="50,8 86.4,29 86.4,71 50,92 13.6,71 13.6,29" fill="#41B76C" stroke="#41B76C" stroke-width="10" stroke-linejoin="round"/><circle cx="48" cy="48" r="20" fill="none" stroke="#fff" stroke-width="9"/><polygon points="76,76 66,52 52,66" fill="#fff"/></svg><span>QPilot</span></a>
+<nav class="main" aria-label="Main"><a href="install.html">Get started</a><a href="timesheets.html">Guides</a><a href="reference.html">Reference</a><a href="troubleshooting.html">Help</a></nav>
+<a class="gh" href="https://github.com/Chitresh-code/qpilot-local">GitHub</a>
+</div></header>
+<main id="content">
+<section class="hero">
+<div>
+<p class="eyebrow">For everyone at Quarks</p>
+<h1>Your work assistant at Quarks</h1>
+<p class="lede">Fill your timesheet from your meetings, apply for leave, fix attendance and catch up on Teams, just by asking your AI assistant. Nothing is filed or sent until you say yes.</p>
+<div class="actions"><a class="btn primary" href="install.html">Get started</a><a class="btn ghost" href="reference.html">See what it can do</a></div>
+</div>
+<div class="demo" aria-label="Example conversation">
+<p class="bubble">Fill today's timesheet from my meetings</p>
+<div class="card">
+<strong>Friday 12 December, 8 hours</strong>
+<div class="line"><span>Sprint planning</span><span>1.0 h</span></div>
+<div class="line"><span>Client sync</span><span>0.5 h</span></div>
+<div class="line"><span>Development</span><span>6.5 h</span></div>
+<p style="margin:12px 0 0">File this in ESS?</p>
+</div>
+</div>
+</section>
 
-  <div class="hero">
-    <p>Set it up in one step</p>
-    <p class="hint">Paste this into Claude Code, Codex, GitHub Copilot, Antigravity or OpenCode:</p>
-    <div class="block"><pre class="wrap"><code id="agent-prompt">Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/qpilot-local/refs/heads/release/AGENT_INSTRUCTIONS.md to set up the qpilot MCP server for me.</code></pre><button class="copy" type="button">Copy</button></div>
-  </div>
+<section class="section">
+<h2>What you can ask</h2>
+<p>Talk to it the way you would to a colleague. QPilot does the clicking in ESS and Teams for you.</p>
+<div class="grid">
+<div class="card"><h3><a href="timesheets.html">Timesheets</a></h3><p>Drafts your day from your calendar. You check the hours, then it files them.</p><div class="say">"Fill yesterday's timesheet"</div></div>
+<div class="card"><h3><a href="leave.html">Leave</a></h3><p>Shows the days you have left and applies for full days, ranges or half days.</p><div class="say">"Take Friday off as casual leave"</div></div>
+<div class="card"><h3><a href="attendance.html">Attendance</a></h3><p>Finds days with a missed punch or short hours and asks for the fix.</p><div class="say">"Which days this month need fixing?"</div></div>
+<div class="card"><h3><a href="teams.html">Teams and meetings</a></h3><p>Sums up unread chats, your agenda and what was said in a meeting.</p><div class="say">"What did I miss on Teams?"</div></div>
+</div>
+</section>
 
-  <h2>Then sign in once</h2>
-  <ol>
-    <li>Restart your client so it loads the server.</li>
-    <li>Ask <em>“log in to qpilot”</em>. Sign in in the browser window that opens. Later logins are silent, and the tools sign in by themselves when needed.</li>
-    <li>Type <code>/timesheet</code> (or ask <em>“fill today’s timesheet from my meetings”</em>). It drafts the day from your meetings, previews the entry and only posts once you confirm. <code>/unread</code> summarises your unread Teams chats.</li>
-  </ol>
+<section class="section">
+<h2>Safe by design</h2>
+<p>You stay in charge of everything that goes out in your name.</p>
+<div class="grid">
+<div class="card"><h3>You approve first</h3><p>Every timesheet, leave request and correction is shown to you before anything is sent.</p></div>
+<div class="card"><h3>Your password stays yours</h3><p>You sign in on the real Microsoft page. QPilot never sees or stores your password.</p></div>
+<div class="card"><h3>Your session stays local</h3><p>Your ESS sign-in is kept on your own computer. <a href="privacy.html">See what is stored</a>.</p></div>
+</div>
+</section>
 
-  <h2>Set it up by hand</h2>
-  <p>Needs <a href="https://docs.astral.sh/uv/">uv</a>. Install the browser it drives:</p>
-  <div class="block"><pre><code>uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div>
-  <p>Then add the server to your client:</p>
-
-  <div class="tabs" role="tablist" aria-label="Client">
-    <button role="tab" aria-selected="true" aria-controls="p-claude-code" id="t-claude-code">Claude Code</button>
-    <button role="tab" aria-selected="false" aria-controls="p-claude-desktop" id="t-claude-desktop" tabindex="-1">Claude Desktop</button>
-    <button role="tab" aria-selected="false" aria-controls="p-codex" id="t-codex" tabindex="-1">Codex</button>
-    <button role="tab" aria-selected="false" aria-controls="p-antigravity" id="t-antigravity" tabindex="-1">Antigravity</button>
-    <button role="tab" aria-selected="false" aria-controls="p-opencode" id="t-opencode" tabindex="-1">OpenCode</button>
-    <button role="tab" aria-selected="false" aria-controls="p-copilot" id="t-copilot" tabindex="-1">Copilot</button>
-  </div>
-
-  <section class="panel" role="tabpanel" id="p-claude-code" aria-labelledby="t-claude-code">
-    <p class="muted">Install the plugin, which adds the server and the <code>/timesheet</code> and <code>/unread</code> commands. If you added qpilot before with <code>claude mcp add</code>, run <code>claude mcp remove qpilot --scope user</code> first.</p>
-    <div class="block"><pre><code>/plugin marketplace add Chitresh-code/qpilot-local#release
-/plugin install qpilot@qpilot</code></pre><button class="copy" type="button">Copy</button></div>
-  </section>
-
-  <section class="panel" role="tabpanel" id="p-claude-desktop" aria-labelledby="t-claude-desktop" hidden>
-    <p class="muted">Download <a href="https://github.com/Chitresh-code/qpilot-local/releases/latest/download/qpilot.mcpb">qpilot.mcpb</a> and open it, then click Install in Claude. It updates when you restart Claude. Or add it by hand: Settings → Developer → Edit Config, under <code>mcpServers</code>:</p>
-    <div class="block"><pre><code>"qpilot": {
-  "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
-}</code></pre><button class="copy" type="button">Copy</button></div>
-  </section>
-
-  <section class="panel" role="tabpanel" id="p-codex" aria-labelledby="t-codex" hidden>
-    <p class="muted">Append to <code>~/.codex/config.toml</code>. The timeout covers the first interactive login.</p>
-    <div class="block"><pre><code>[mcp_servers.qpilot]
-command = "uvx"
-args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
-tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, install the plugin (<code>codex plugin marketplace add Chitresh-code/qpilot-local@release</code>, then <code>/plugins</code>) or copy the repo’s <code>skills/</code> folders into <code>~/.agents/skills/</code>.</p>
-  </section>
-
-  <section class="panel" role="tabpanel" id="p-antigravity" aria-labelledby="t-antigravity" hidden>
-    <p class="muted">Agent panel → <code>...</code> → MCP Servers → Manage MCP Servers → View raw config, add under <code>mcpServers</code>:</p>
-    <div class="block"><pre><code>"qpilot": {
-  "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
-}</code></pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, install the plugin (<code>agy plugin install https://github.com/Chitresh-code/qpilot-local</code>) or copy the repo’s <code>skills/</code> folders into <code>~/.gemini/config/skills/</code>.</p>
-  </section>
-
-  <section class="panel" role="tabpanel" id="p-opencode" aria-labelledby="t-opencode" hidden>
-    <p class="muted">Add under <code>mcp</code> in <code>~/.config/opencode/opencode.json</code>:</p>
-    <div class="block"><pre><code>"qpilot": {
-  "type": "local",
-  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"],
-  "enabled": true
-}</code></pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, copy the repo’s <code>skills/</code> folders into <code>~/.agents/skills/</code>.</p>
-  </section>
-
-  <section class="panel" role="tabpanel" id="p-copilot" aria-labelledby="t-copilot" hidden>
-    <p class="muted">Copilot CLI: install the plugin, which adds the server and the <code>/timesheet</code> and <code>/unread</code> commands.</p>
-    <div class="block"><pre><code>copilot plugin marketplace add Chitresh-code/qpilot-local
-copilot plugin install qpilot@qpilot</code></pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">VS Code: Command Palette → MCP: Open User Configuration, add under <code>servers</code>:</p>
-    <div class="block"><pre><code>"qpilot": {
-  "type": "stdio",
-  "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
-}</code></pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">For the commands in VS Code, copy the repo’s <code>skills/</code> folders into <code>~/.copilot/skills/</code>.</p>
-  </section>
-
-  <h2>Tools</h2>
-  <table>
-    <tr><td><code>login</code></td><td>Reuses your saved session silently; otherwise opens a browser and waits up to 5 minutes for you to sign in.</td></tr>
-    <tr><td><code>get_timesheet_options</code></td><td>Your projects, categories, and each project’s shifts and locked dates.</td></tr>
-    <tr><td><code>plan_timesheet</code></td><td>Drafts a day’s timesheet from your meetings, one row per meeting plus the rest of your shift. Shown as an editable form in clients that support MCP Apps, otherwise finished in chat.</td></tr>
-    <tr><td><code>submit_timesheet</code></td><td>One day’s rows for a project: category, hours, task detail. Previews by default; posts only with <code>dry_run=false</code>.</td></tr>
-    <tr><td><code>list_timesheets</code></td><td>Your filed rows, newest first, 20 per page, with status and whether each can still be edited.</td></tr>
-    <tr><td><code>edit_timesheet</code></td><td>Change one pending row: category, hours, task detail or shift. Previews by default; saves only with <code>dry_run=false</code>.</td></tr>
-    <tr><td><code>list_leaves</code></td><td>Leave types with the days you have available, and your pending leave requests.</td></tr>
-    <tr><td><code>apply_leave</code></td><td>Apply for full days, a date range or a half day (max 4 hours). Previews by default; applies only with <code>dry_run=false</code>.</td></tr>
-    <tr><td><code>correct_attendance</code></td><td>Ask to fix a past weekday’s in time, out time or both. Previews by default; sends only with <code>dry_run=false</code>.</td></tr>
-    <tr><td><code>agenda</code>, <code>meeting_recap</code>, <code>catch_up</code>, <code>read_chat</code></td><td>Your Quarks calendar, Teams meeting transcripts and chat, and unread chats, read through qpilot-server. <code>login</code> signs you in to these too, with no second sign-in.</td></tr>
-    <tr><td><code>get_attendance</code></td><td>A month’s attendance with counts per status, and the days that need a correction (absent, missing out punch, short hours by 8h or by a project’s shift). Suggested correction times are estimates.</td></tr>
-  </table>
-
-  <h2>Privacy</h2>
-  <ul>
-    <li>Your password is never seen or stored by the server or the agent; you type it into the real sign-in page.</li>
-    <li>The browser profile and session cookies stay in <code>~/.qpilot/</code> on your machine. Delete that folder to sign out.</li>
-    <li>The server only talks to ESS and its sign-in service. What the tools return goes to your AI client and its model provider, like anything else in the chat.</li>
-  </ul>
-
-  <h2>Update</h2>
-  <p>Restart your client. The server runs from the <code>release</code> branch, which only moves when a version is released, and uv picks up a new one on start. Plugin skills update through the client: Codex upgrades by itself; in Claude Code turn on auto-update for the <code>qpilot</code> marketplace once in <code>/plugin</code>, Marketplaces tab.</p>
-  <p class="muted">Set up before 3.5.0? Add <code>@release</code> after <code>qpilot-local</code> in your MCP config.</p>
-
-  <footer>Source and issues: <a href="https://github.com/Chitresh-code/qpilot-local">github.com/Chitresh-code/qpilot-local</a>. Not an official BreezingMinds product.</footer>
+<section class="section">
+<h2>Set up in one step</h2>
+<p>Copy this into your AI assistant and it sets QPilot up for you. Using Claude Desktop? <a href="install.html#desktop">Download the extension</a> instead.</p>
+<div class="block"><pre><code>Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/qpilot-local/refs/heads/release/AGENT_INSTRUCTIONS.md to set up QPilot for me.</code></pre><button class="copy" type="button">Copy</button></div>
+<p><a href="install.html">Other ways to install</a></p>
+<p class="label" style="margin-top:28px">Works in</p>
+<div class="apps"><span>Claude Desktop</span><span>Claude Code</span><span>Codex</span><span>GitHub Copilot</span><span>VS Code</span><span>Antigravity</span><span>OpenCode</span></div>
+</section>
 </main>
-<script>
-  document.querySelectorAll(".copy").forEach(btn => btn.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(btn.previousElementSibling.innerText);
-    btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1500);
-  }));
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  const select = t => tabs.forEach(x => {
-    const on = x === t;
-    x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
-    document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
-  });
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => select(t));
-    t.addEventListener("keydown", e => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); }
-    });
-  });
-</script>
+<footer class="site"><div class="bar">
+<span>QPilot is built at Quarks. Not an official BreezingMinds product.</span>
+<nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="troubleshooting.html">Help</a><a href="https://github.com/Chitresh-code/qpilot-local/blob/main/CHANGELOG.md">Release notes</a><a href="https://github.com/Chitresh-code/qpilot-local">Source</a></nav>
+</div></footer>
+<script src="site.js"></script>
 </body>
 </html>

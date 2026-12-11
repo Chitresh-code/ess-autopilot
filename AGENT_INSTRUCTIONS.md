@@ -1,7 +1,7 @@
-# Set up the qpilot (instructions for coding agents)
+# Set up QPilot (instructions for coding agents)
 
-You are a coding agent setting up the `qpilot` MCP server for the person you are working with.
-It fills BreezingMinds ESS timesheets through a browser that signs in as them, on their machine.
+You are a coding agent setting up QPilot, the `qpilot` MCP server, for the person you are working with.
+It fills their BreezingMinds ESS timesheets, leave and attendance through a browser that signs in as them on their machine, and reads their Quarks calendar and Teams chats.
 Follow these steps in order. Tell the person what you are doing at each step.
 
 ## Rules
@@ -142,7 +142,6 @@ Run only the line for the client you configured. Other clients without skills wo
 Tell the person:
 
 1. Restart the client so it loads the new server. If an older `ess-autopilot` or `ess-timesheet` server is configured, remove it first; the sign-in carries over.
-2. Sign in once: ask "log in to qpilot". A browser window opens; they sign in there. Later logins are silent, and the tools sign in by themselves when needed.
-3. Then they can type `/timesheet` (or ask "fill today's timesheet from my meetings") and `/unread` for unread Teams chats.
-   `submit_timesheet`, `edit_timesheet`, `apply_leave` and `correct_attendance` only preview (`dry_run`)
-   unless they confirm the change.
+2. Sign in once: ask "log in to QPilot". A browser window opens; they sign in there with their Quarks account. Later sign-ins are silent, and QPilot signs in by itself when needed.
+3. Try it: type `/timesheet` (or ask "fill today's timesheet from my meetings"), or `/unread` for unread Teams chats. Nothing is filed or sent until they say yes to the preview.
+4. The guides are at https://chitresh-code.github.io/qpilot-local/
