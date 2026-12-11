@@ -72,8 +72,8 @@
   <h2>Then sign in once</h2>
   <ol>
     <li>Restart your client so it loads the server.</li>
-    <li>Run the <code>login</code> slash command (Claude Code: <code>/mcp__qpilot__login</code>) or ask <em>“log in to ESS”</em>. Sign in in the browser window that opens. Later logins are silent.</li>
-    <li>Ask for your timesheet, for example <em>“fill today’s timesheet for UKG - Agentic AI: 7h coding on the admin UI, 2h bug fixing”</em>. It previews the entry first and only posts once you confirm.</li>
+    <li>Ask <em>“log in to qpilot”</em>. Sign in in the browser window that opens. Later logins are silent, and the tools sign in by themselves when needed.</li>
+    <li>Type <code>/timesheet</code> (or ask <em>“fill today’s timesheet from my meetings”</em>). It drafts the day from your meetings, previews the entry and only posts once you confirm. <code>/unread</code> summarises your unread Teams chats.</li>
   </ol>
 
   <h2>Set it up by hand</h2>
@@ -90,7 +90,9 @@
   </div>
 
   <section class="panel" role="tabpanel" id="p-claude-code" aria-labelledby="t-claude-code">
-    <div class="block"><pre><code>claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">Install the plugin, which adds the server and the <code>/timesheet</code> and <code>/unread</code> commands. If you added qpilot before with <code>claude mcp add</code>, run <code>claude mcp remove qpilot --scope user</code> first.</p>
+    <div class="block"><pre><code>/plugin marketplace add Chitresh-code/qpilot-local
+/plugin install qpilot@qpilot</code></pre><button class="copy" type="button">Copy</button></div>
   </section>
 
   <section class="panel" role="tabpanel" id="p-claude-desktop" aria-labelledby="t-claude-desktop" hidden>
@@ -107,6 +109,7 @@
 command = "uvx"
 args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
 tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, copy the repo’s <code>skills/</code> folders into <code>~/.codex/skills/</code>.</p>
   </section>
 
   <section class="panel" role="tabpanel" id="p-antigravity" aria-labelledby="t-antigravity" hidden>
@@ -124,12 +127,14 @@ tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</butt
   "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"],
   "enabled": true
 }</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, copy the repo’s <code>skills/</code> folders into <code>~/.config/opencode/skills/</code>.</p>
   </section>
 
   <h2>Tools</h2>
   <table>
     <tr><td><code>login</code></td><td>Reuses your saved session silently; otherwise opens a browser and waits up to 5 minutes for you to sign in.</td></tr>
     <tr><td><code>get_timesheet_options</code></td><td>Your projects, categories, and each project’s shifts and locked dates.</td></tr>
+    <tr><td><code>plan_timesheet</code></td><td>Drafts a day’s timesheet from your meetings, one row per meeting plus the rest of your shift. Shown as an editable form in clients that support MCP Apps, otherwise finished in chat.</td></tr>
     <tr><td><code>submit_timesheet</code></td><td>One day’s rows for a project: category, hours, task detail. Previews by default; posts only with <code>dry_run=false</code>.</td></tr>
     <tr><td><code>list_timesheets</code></td><td>Your filed rows, newest first, 20 per page, with status and whether each can still be edited.</td></tr>
     <tr><td><code>edit_timesheet</code></td><td>Change one pending row: category, hours, task detail or shift. Previews by default; saves only with <code>dry_run=false</code>.</td></tr>

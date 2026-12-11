@@ -50,11 +50,17 @@ a qpilot session token in `~/.qpilot/server_session` (mode 0600). They use the t
 12. `catch_up(since?)` – Teams chats with unread messages, only the unread ones.
 13. `read_chat(chat_id, since?)` – one chat's messages, oldest first.
 
-## Slash command
+14. `plan_timesheet(date?, project_id?, tz?)` – drafts a day's timesheet from your meetings: one row per meeting (declined, cancelled and all-day events dropped, overlaps merged) and a last row for the rest of the shift. Clients that support MCP Apps show an editable form with Preview and Submit; others get the draft to finish in chat. Refuses locked or already filed days.
 
-The server also exposes a `login` prompt, which clients that support MCP prompts show as a slash command.
-In Claude Code it is `/mcp__qpilot__login`; in other clients, type `/` and look for `login` under qpilot,
-or just ask "log in to ESS".
+## Commands
+
+The Claude Code plugin adds two short commands, built as agent skills so other clients can use them too:
+
+- `/timesheet [date]` – fill a day's timesheet from your meetings (today by default). Nothing is filed until you confirm the preview.
+- `/unread [since]` – summarise your unread Teams chats.
+
+There is no login command. When you are not signed in, the tools say so and the model calls `login` itself; you can also just ask "log in to qpilot".
+In clients without these skills, ask in plain words: "fill my timesheet for yesterday from my meetings".
 
 ## Install (once)
 
@@ -71,7 +77,18 @@ The first login can take a few minutes, so Codex's config below raises its tool 
 
 All clients run the same command: `uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot`.
 
-### Claude Code
+### Claude Code (plugin, recommended)
+
+The plugin adds the server, the commands and the rules in one go:
+
+```text
+/plugin marketplace add Chitresh-code/qpilot-local
+/plugin install qpilot@qpilot
+```
+
+If you added qpilot before with `claude mcp add`, remove that first (`claude mcp remove qpilot --scope user`), or two copies of the server run and fight over the browser profile.
+
+Server only, without the commands:
 
 ```bash
 claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot
@@ -102,6 +119,8 @@ command = "uvx"
 args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
 tool_timeout_sec = 330
 ```
+
+For `/timesheet` and `/unread`, copy the repo's `skills/timesheet`, `skills/unread` and `skills/qpilot` folders into `~/.codex/skills/`.
 
 ### Antigravity
 
@@ -134,6 +153,8 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
   }
 }
 ```
+
+For `/timesheet` and `/unread`, copy the repo's `skills/` folders into `~/.config/opencode/skills/`.
 
 ## Develop
 

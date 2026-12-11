@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-11
+
+### Added
+- `plan_timesheet(date, project_id?)` drafts a day's timesheet from your meetings: declined, cancelled and all-day events are dropped, overlaps merged, one row per meeting and a last row for the rest of the shift. Clients that support MCP Apps show it as a form you edit, preview and submit; others get the draft to talk through in chat. It stops if the day is locked or already filed.
+- Claude Code plugin with the short commands `/timesheet [date]` and `/unread`, and a `qpilot` skill with the rules for the tools. Install with `/plugin marketplace add Chitresh-code/qpilot-local` then `/plugin install qpilot@qpilot`.
+- The same skills can be copied to Codex and OpenCode; `AGENT_INSTRUCTIONS.md` does it.
+
+### Removed
+- The `login` MCP prompt (`/mcp__qpilot__login`). Tools say when you are not signed in and the model calls `login` itself; asking "log in to qpilot" still works.
+
 ## [3.3.0] - 2026-12-11
 
 ### Changed

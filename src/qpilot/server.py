@@ -1,4 +1,5 @@
 """The MCP server object, its instructions and the login tool."""
+from mcp.server.apps import Apps
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
@@ -8,20 +9,16 @@ INSTRUCTIONS = """Automates BreezingMinds ESS for the signed-in user (timesheets
 If a tool says there is no ESS session or the user is not signed in, call `login` (it may open a browser window for the user to sign in). One login covers ESS and the workspace.
 Write tools (submit_timesheet, edit_timesheet, apply_leave, correct_attendance) preview by default. Show the preview to the user and only call again with dry_run=false after they say yes.
 Dates are YYYY-MM-DD and times are 24h HH:MM. Attendance suggestions are estimates; let the user confirm them.
-To fill a timesheet from meetings, read `agenda` for the day, then `get_timesheet_options`, then show a `submit_timesheet` preview."""
+To fill a timesheet from meetings, call `plan_timesheet` for the day. If the client shows its form, the user edits and submits there; otherwise show the draft as a table, ask for categories and changes, then show a `submit_timesheet` preview."""
 
 # Every ESS tool talks to an outside system, hence open_world_hint on all of them.
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True)
 EDIT = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True)
 
-mcp = MCPServer("qpilot", instructions=INSTRUCTIONS)
-
-
-# Clients show MCP prompts as slash commands (Claude Code: /mcp__qpilot__login).
-@mcp.prompt(name="login", description="Sign in to ESS (opens a browser window if needed)")
-def login_prompt() -> str:
-    return "Call the qpilot `login` tool now and tell me whether I'm signed in."
+# An empty Apps extension only advertises MCP Apps support, so clients load the plan_timesheet form;
+# the form and its tool register on `mcp` directly because they live in modules imported after this one.
+mcp = MCPServer("qpilot", instructions=INSTRUCTIONS, extensions=[Apps()])
 
 
 # login opens a window when IAM needs it, so it is not read only; repeating it is harmless.

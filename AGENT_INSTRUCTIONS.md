@@ -43,9 +43,14 @@ uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot
 
 ### Claude Code
 
-```bash
-claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot
+Claude Code installs qpilot as a plugin, which brings the server and the `/timesheet` and `/unread` commands. If `claude mcp list` already shows `qpilot`, remove it first (`claude mcp remove qpilot --scope user`), or two copies of the server run. Then tell the person to type these two commands in Claude Code (you cannot run them for them):
+
+```text
+/plugin marketplace add Chitresh-code/qpilot-local
+/plugin install qpilot@qpilot
 ```
+
+Skip step 4 below for Claude Code; the plugin carries the commands.
 
 ### Claude Desktop
 
@@ -97,13 +102,25 @@ Merge into `mcp` of `~/.config/opencode/opencode.json` (create the file with
 
 After editing a JSON or TOML file, check it still parses.
 
-## 4. Finish
+## 4. Add the short commands (Codex and OpenCode)
+
+The `/timesheet` and `/unread` commands are agent skills in the repo's `skills/` folder. Copy them into the client's skills folder, without touching other skills there:
+
+```bash
+tmp=$(mktemp -d) && git clone --depth 1 https://github.com/Chitresh-code/qpilot-local "$tmp/qpilot-local"
+mkdir -p ~/.codex/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.codex/skills/                          # Codex
+mkdir -p ~/.config/opencode/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.config/opencode/skills/    # OpenCode
+rm -rf "$tmp"
+```
+
+Run only the line for the client you configured. Other clients without skills work fine; the person asks in plain words instead.
+
+## 5. Finish
 
 Tell the person:
 
 1. Restart the client so it loads the new server. If an older `ess-autopilot` or `ess-timesheet` server is configured, remove it first; the sign-in carries over.
-2. Sign in once: run the `login` slash command (Claude Code: `/mcp__qpilot__login`) or ask
-   "log in to ESS". A browser window opens; they sign in there. Later logins are silent.
-3. Then they can ask things like "fill today's timesheet for project X: 8h coding on …".
+2. Sign in once: ask "log in to qpilot". A browser window opens; they sign in there. Later logins are silent, and the tools sign in by themselves when needed.
+3. Then they can type `/timesheet` (or ask "fill today's timesheet from my meetings") and `/unread` for unread Teams chats.
    `submit_timesheet`, `edit_timesheet`, `apply_leave` and `correct_attendance` only preview (`dry_run`)
    unless they confirm the change.

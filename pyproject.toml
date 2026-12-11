@@ -1,6 +1,6 @@
 [project]
 name = "qpilot"
-version = "3.3.0"
+version = "3.4.0"
 description = "MCP server that automates BreezingMinds ESS (timesheets, leave, attendance) and reads the Quarks workspace"
 readme = "README.md"
 license = "MIT"

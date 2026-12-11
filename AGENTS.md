@@ -11,8 +11,11 @@ The package is `src/qpilot/`:
 - `session.py`: home folder and its migration from older names, the Playwright context, cookies, `post_json` and the lock every tool holds. Other modules use it as `s.page`, `s.lock` and so on, because `page` is reassigned when the browser reopens.
 - `server.py`: the `MCPServer`, its instructions, the shared tool annotations (`READ`, `WRITE`, `EDIT`) and the `login` tool.
 - `ess/timesheets.py`, `ess/leave.py`, `ess/attendance.py`: the tools, each registered on the one `mcp` with an annotation.
+- `ess/timesheet_plan.py`: `plan_timesheet`, which drafts a day from the agenda (pure `draft` and `shift_hours` do the work), and the `ui://` form resource served from `ui/timesheet.html` for clients that support MCP Apps.
 - `workspace.py`: the qpilot-server client, `sign_in` (called by `login`: opens the server's Microsoft sign-in in the ESS browser, whose Microsoft cookie completes it without a prompt, then reads the completion code from the server's callback page and trades it at `POST /auth/poll` for the session token) and the four read tools, each one GET to a `/workspace/` endpoint. Graph logic lives in the server, not here.
 - `__init__.py`: `main()` and `--selfcheck`, which covers the form builders, the attendance report, home migration, the workspace client against a fake server and the tool annotations.
+
+Outside the package, `.claude-plugin/` and `.mcp.json` make the repo a Claude Code plugin, and `skills/` holds its agent skills (`/timesheet`, `/unread` and the `qpilot` rules), which other clients can copy. Check them with `claude plugin validate .`.
 
 ## Commands
 

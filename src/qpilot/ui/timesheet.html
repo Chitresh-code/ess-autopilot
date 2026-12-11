@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timesheet</title>
+<style>
+  :root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 18%, transparent); --muted: color-mix(in srgb, currentColor 62%, transparent); }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 12px; background: transparent; }
+  h1 { font-size: 15px; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); padding: 4px; border-bottom: 1px solid var(--line); }
+  td { padding: 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  input, select, button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; }
+  select { background: Canvas; }
+  td input[type=text] { width: 100%; box-sizing: border-box; }
+  td input[type=number] { width: 5.5em; }
+  td select { max-width: 13em; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  button.remove { border: none; color: var(--muted); padding: 5px; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .total { margin-left: auto; color: var(--muted); }
+  .total.off { color: #d97706; }
+  .notes { color: var(--muted); margin: 8px 0 0; padding-left: 18px; }
+  #status { margin-top: 10px; white-space: pre-wrap; }
+  #status.error { color: #dc2626; }
+  pre { font-size: 12px; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0 0; }
+  :focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+</style>
+</head>
+<body>
+<main id="app"><p class="sub">Waiting for the draft...</p></main>
+<script>
+// Speaks the MCP Apps postMessage JSON-RPC with the host; no libraries, so the default sandbox CSP is enough.
+let nextId = 1, plan = null, previewed = false;
+const pending = new Map();
+const app = document.getElementById("app");
+
+function rpc(method, params) {
+  const id = nextId++;
+  window.parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
+  return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+}
+const notify = (method, params) => window.parent.postMessage({ jsonrpc: "2.0", method, params }, "*");
+
+window.addEventListener("message", (ev) => {
+  const m = ev.data;
+  if (!m || m.jsonrpc !== "2.0") return;
+  if (m.id !== undefined && pending.has(m.id)) {
+    const p = pending.get(m.id); pending.delete(m.id);
+    m.error ? p.reject(new Error(m.error.message || "request failed")) : p.resolve(m.result);
+  } else if (m.method === "ui/notifications/tool-result") {
+    render(payload(m.params));
+  }
+});
+
+// A tool result carries the dict as structuredContent, or as JSON text for hosts that drop it.
+function payload(r) {
+  if (!r) return {};
+  if (r.isError) return { error: (r.content || []).map((c) => c.text).join("\n") || "The tool failed." };
+  if (r.structuredContent) return r.structuredContent.result ?? r.structuredContent;
+  try { return JSON.parse(r.content[0].text); } catch { return { error: "Unreadable tool result." }; }
+}
+
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+};
+
+function render(data) {
+  plan = data; previewed = false; app.replaceChildren();
+  if (!data.rows) {
+    // Not signed in, several projects or an error: the model handles it in chat.
+    app.append(el("p", { textContent: data.error || data.next || "No draft to show." }));
+    return;
+  }
+  app.append(el("h1", { textContent: `Timesheet for ${data.date}` }),
+             el("p", { className: "sub", textContent: data.project.name }));
+  const shift = el("select", { id: "shift", ariaLabel: "Shift" });
+  for (const s of data.shifts.length ? data.shifts : [""]) shift.append(el("option", { value: s, textContent: s || "No shift", selected: s === data.shift }));
+  shift.onchange = changed;
+  app.append(el("label", { textContent: "Shift " }, shift));
+  const body = el("tbody", { id: "rows" });
+  app.append(el("table", {}, el("thead", {}, el("tr", {}, ...["Category", "Hours", "Task detail", ""].map((t) => el("th", { textContent: t })))), body));
+  data.rows.forEach(addRow);
+  const total = el("span", { id: "total", className: "total" });
+  const preview = el("button", { id: "preview", className: "primary", textContent: "Preview" });
+  const submit = el("button", { id: "submit", textContent: "Submit to ESS", disabled: true });
+  preview.onclick = () => send(true);
+  submit.onclick = () => send(false);
+  app.append(el("div", { className: "bar" }, el("button", { textContent: "Add row", onclick: () => { addRow({ category_id: null, hours: 1, task_detail: "" }); changed(); } }), preview, submit, total));
+  if (data.notes?.length) app.append(el("ul", { className: "notes" }, ...data.notes.map((n) => el("li", { textContent: n }))));
+  app.append(el("div", { id: "status", role: "status" }));
+  changed();
+}
+
+function addRow(r) {
+  const cat = el("select", { ariaLabel: "Category", className: "cat" }, el("option", { value: "", textContent: "Pick a category" }));
+  for (const c of plan.categories) cat.append(el("option", { value: c.id, textContent: c.name, selected: String(r.category_id) === c.id }));
+  const hours = el("input", { type: "number", min: "0.25", max: "24", step: "0.25", value: r.hours, ariaLabel: "Hours", className: "hours" });
+  const detail = el("input", { type: "text", value: r.task_detail, ariaLabel: "Task detail", placeholder: "What you worked on", className: "detail" });
+  const tr = el("tr", {}, el("td", {}, cat), el("td", {}, hours), el("td", {}, detail));
+  tr.append(el("td", {}, el("button", { className: "remove", textContent: "Remove", ariaLabel: "Remove row", onclick: () => { tr.remove(); changed(); } })));
+  for (const i of [cat, hours, detail]) i.oninput = changed;
+  document.getElementById("rows").append(tr);
+}
+
+function entries() {
+  return [...document.querySelectorAll("#rows tr")].map((tr) => ({
+    category_id: tr.querySelector(".cat").value,
+    hours: Number(tr.querySelector(".hours").value),
+    task_detail: tr.querySelector(".detail").value.trim(),
+  }));
+}
+
+// Any edit voids the last preview, so Submit always sends exactly what was previewed.
+function changed() {
+  previewed = false;
+  document.getElementById("submit").disabled = true;
+  const sum = entries().reduce((a, e) => a + (e.hours || 0), 0);
+  const want = shiftHours(document.getElementById("shift").value);
+  const t = document.getElementById("total");
+  t.textContent = `Total ${sum}h` + (want ? ` of ${want}h` : "");
+  t.className = "total" + (want && sum !== want ? " off" : "");
+  status("");
+}
+
+function shiftHours(s) {
+  const m = s.match(/(\d+):(\d+)\s*(AM|PM)\s*-\s*(\d+):(\d+)\s*(AM|PM)/i);
+  if (!m) return 0;
+  const mins = (h, mm, ap) => ((+h % 12) + (ap.toUpperCase() === "PM" ? 12 : 0)) * 60 + +mm;
+  return ((mins(m[4], m[5], m[6]) - mins(m[1], m[2], m[3]) + 1440) % 1440) / 60;
+}
+
+function problem(list) {
+  if (!list.length) return "Add at least one row.";
+  for (const [i, e] of list.entries()) {
+    if (!e.category_id) return `Row ${i + 1} needs a category.`;
+    if (!(e.hours > 0 && e.hours <= 24)) return `Row ${i + 1} needs hours between 0 and 24.`;
+    if (!e.task_detail) return `Row ${i + 1} needs a task detail.`;
+  }
+  return "";
+}
+
+function status(text, isError = false, detail = null) {
+  const s = document.getElementById("status");
+  s.className = isError ? "error" : "";
+  s.replaceChildren(text, ...(detail ? [el("pre", { textContent: detail })] : []));
+}
+
+async function send(dryRun) {
+  const list = entries(), bad = problem(list);
+  if (bad) return status(bad, true);
+  const args = { project_id: plan.project.id, date: plan.date, entries: list, shift: document.getElementById("shift").value, dry_run: dryRun };
+  for (const b of document.querySelectorAll("button")) b.disabled = true;
+  status(dryRun ? "Checking with ESS..." : "Submitting...");
+  try {
+    const out = payload(await rpc("tools/call", { name: "submit_timesheet", arguments: args }));
+    if (out.error) throw new Error(out.error);
+    if (dryRun) {
+      previewed = true;
+      status("ESS would receive this. Submit to file it.", false, out.fields.map(([k, v]) => `${k} = ${v}`).join("\n"));
+    } else if (out.ok) {
+      previewed = false;  // filed: a second click must not post the same day again
+      status("Filed in ESS.");
+      const lines = list.map((e) => `${e.hours}h ${plan.categories.find((c) => c.id === e.category_id)?.name}: ${e.task_detail}`);
+      rpc("ui/message", { role: "user", content: [{ type: "text", text: `I filed my timesheet for ${plan.date} (${plan.project.name}):\n${lines.join("\n")}` }] }).catch(() => {});
+    } else {
+      throw new Error("ESS did not accept it: " + JSON.stringify(out.body).slice(0, 300));
+    }
+  } catch (e) {
+    previewed = false;
+    status(e.message, true);
+  } finally {
+    for (const b of document.querySelectorAll("button")) b.disabled = false;
+    document.getElementById("submit").disabled = !previewed;
+  }
+}
+
+new ResizeObserver(() => notify("ui/notifications/size-changed", { height: document.documentElement.scrollHeight }))
+  .observe(document.documentElement);
+rpc("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "qpilot timesheet", version: "1" }, appCapabilities: {} })
+  .then(() => notify("ui/notifications/initialized", {}))
+  .catch(() => {});
+</script>
+</body>
+</html>

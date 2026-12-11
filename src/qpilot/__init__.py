@@ -9,9 +9,10 @@ from pathlib import Path
 
 from qpilot.server import mcp
 from qpilot import workspace  # noqa: F401  registers the tools
-from qpilot.ess import attendance, leave, timesheets  # noqa: F401  registers the tools
+from qpilot.ess import attendance, leave, timesheet_plan, timesheets  # noqa: F401  registers the tools
 from qpilot.ess.attendance import attendance_report, build_correction_fields
 from qpilot.ess.leave import build_leave_fields
+from qpilot.ess.timesheet_plan import FORM_URI, draft, shift_hours
 from qpilot.ess.timesheets import build_fields
 from qpilot.session import migrate_home
 
@@ -135,8 +136,27 @@ def _selfcheck():
         assert migrate_home(home) == home / ".qpilot"  # second start leaves it alone
     with tempfile.TemporaryDirectory() as d:
         asyncio.run(_workspace_check(Path(d) / "server_session"))
+    e = lambda a, b, subj, **kw: {"start": f"2026-12-10 {a}", "end": f"2026-12-10 {b}", "subject": subj, **kw}
+    day = [e("10:00", "11:00", "Standup"), e("10:30", "11:30", "Review"), e("14:00", "14:20", "Sync"),
+           e("15:00", "16:00", "Lunch talk", show_as="free"), e("00:00", "23:59", "Holiday", all_day=True),
+           e("17:00", "18:00", "Gone", cancelled=True)]
+    assert shift_hours("11:30 AM - 8:30 PM") == 9 and shift_hours("") is None
+    p = draft("2026-12-10", day, "11:30 AM - 8:30 PM", [], False, "294")
+    assert p["rows"] == [{"category_id": None, "hours": 1.5, "task_detail": "Standup; Review"},
+                         {"category_id": None, "hours": 0.25, "task_detail": "Sync"},
+                         {"category_id": "294", "hours": 7.25, "task_detail": ""}], p
+    assert draft("2026-12-10", [], "", [], False)["rows"] == []
+    for args in ((["2026-12-10"], False), ([], True)):
+        try:
+            draft("2026-12-10", day, "11:30 AM - 8:30 PM", *args)
+            raise AssertionError(f"drafted {args}")
+        except ValueError:
+            pass
+    res = asyncio.run(mcp.read_resource(FORM_URI))
+    assert res[0].mime_type == "text/html;profile=mcp-app" and "submit_timesheet" in res[0].content
     tools = {t.name: t.annotations for t in mcp._tool_manager.list_tools()}
-    assert len(tools) == 13 and all(tools.values()), tools
+    assert len(tools) == 14 and all(tools.values()), tools
+    assert mcp._tool_manager.get_tool("plan_timesheet").meta == {"ui": {"resourceUri": FORM_URI}}
     assert tools["list_leaves"].read_only_hint and tools["edit_timesheet"].destructive_hint
     print("selfcheck ok")
 
