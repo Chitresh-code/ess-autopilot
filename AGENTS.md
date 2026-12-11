@@ -4,14 +4,15 @@ Guidance for coding agents working in this repository. User-facing install steps
 
 ## Overview
 
-A stdio MCP server that automates BreezingMinds ESS (`ess.breezingminds.com`): timesheets, leave and attendance. It runs on the user's machine because ESS signs in through IAM SSO and the server drives the user's own browser session.
+A stdio MCP server that automates BreezingMinds ESS (`ess.breezingminds.com`): timesheets, leave and attendance. It also reads the Quarks Microsoft 365 workspace through qpilot-server when `QPILOT_SERVER_URL` is set. It runs on the user's machine because ESS signs in through IAM SSO and the server drives the user's own browser session.
 
 The package is `src/qpilot/`:
 
 - `session.py`: home folder and its migration from older names, the Playwright context, cookies, `post_json` and the lock every tool holds. Other modules use it as `s.page`, `s.lock` and so on, because `page` is reassigned when the browser reopens.
 - `server.py`: the `MCPServer`, its instructions, the shared tool annotations (`READ`, `WRITE`, `EDIT`) and the `login` tool.
 - `ess/timesheets.py`, `ess/leave.py`, `ess/attendance.py`: the tools, each registered on the one `mcp` with an annotation.
-- `__init__.py`: `main()` and `--selfcheck`, which covers the form builders, the attendance report, home migration and the tool annotations.
+- `workspace.py`: the qpilot-server client, `sign_in` (called by `login`: opens the server's Microsoft sign-in in the ESS browser, whose Microsoft cookie completes it without a prompt, then polls for the session token) and the four read tools, each one GET to a `/workspace/` endpoint. Graph logic lives in the server, not here.
+- `__init__.py`: `main()` and `--selfcheck`, which covers the form builders, the attendance report, home migration, the workspace client against a fake server and the tool annotations.
 
 ## Commands
 

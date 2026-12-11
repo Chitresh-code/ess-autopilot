@@ -1,15 +1,61 @@
-"""qpilot: MCP server that automates BreezingMinds ESS: timesheets, leave and attendance."""
+"""qpilot: MCP server that automates BreezingMinds ESS and reads the Quarks workspace."""
+import asyncio
+import os
+import stat
 import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
 
 from qpilot.server import mcp
+from qpilot import workspace  # noqa: F401  registers the tools
 from qpilot.ess import attendance, leave, timesheets  # noqa: F401  registers the tools
 from qpilot.ess.attendance import attendance_report, build_correction_fields
 from qpilot.ess.leave import build_leave_fields
 from qpilot.ess.timesheets import build_fields
 from qpilot.session import migrate_home
+
+
+async def _workspace_check(token_file: Path):
+    """The workspace client against a fake qpilot-server: sign-in, token file mode, 401 cleanup."""
+    import httpx
+    polls = []
+
+    def server(req: httpx.Request) -> httpx.Response:
+        ok = lambda data, code=200: httpx.Response(code, json={"success": True, "data": data})
+        p = req.url.path
+        if p == "/auth/start":
+            return ok({"login_url": "https://login/x", "poll_id": "p1"})
+        if p == "/auth/poll/p1":
+            polls.append(1)
+            return ok({"status": "pending"}, 202) if len(polls) < 2 else ok({"session_token": "tok"})
+        if req.headers.get("authorization") != "Bearer tok":
+            return httpx.Response(401, json={"success": False, "error": {"message": "no"}})
+        return ok({"path": p, "params": dict(req.url.params)})
+
+    class Page:
+        async def goto(self, url):
+            assert url == "https://login/x"
+
+    real, sleep = httpx.AsyncClient, asyncio.sleep
+    httpx.AsyncClient = lambda **kw: real(transport=httpx.MockTransport(server), **kw)
+    asyncio.sleep = lambda _: sleep(0)
+    old = workspace.SERVER_URL, workspace.TOKEN, workspace.s.page
+    workspace.SERVER_URL, workspace.TOKEN, workspace.s.page = "", token_file, Page()
+    try:
+        assert "not set up" in (await workspace.agenda())["error"]
+        workspace.SERVER_URL = "http://qpilot"
+        assert (await workspace.catch_up())["signed_in"] is False
+        assert await workspace.sign_in() == "signed in" and len(polls) == 2
+        assert stat.S_IMODE(os.stat(token_file).st_mode) == 0o600
+        assert await workspace.sign_in() == "signed in (saved session)"
+        out = await workspace.read_chat("19:abc@thread.v2")
+        assert out["path"] == "/workspace/chats/19:abc@thread.v2/messages" and out["params"] == {}
+        token_file.write_text("old")
+        assert (await workspace.agenda(tz="Asia/Kolkata"))["signed_in"] is False and not token_file.exists()
+    finally:
+        httpx.AsyncClient, asyncio.sleep = real, sleep
+        workspace.SERVER_URL, workspace.TOKEN, workspace.s.page = old
 
 
 def _selfcheck():
@@ -82,8 +128,10 @@ def _selfcheck():
         assert migrate_home(home) == home / ".qpilot" and (home / ".qpilot" / "profile").is_dir()
         assert not (home / ".ess-autopilot").exists() and (home / ".ess-timesheet").exists()
         assert migrate_home(home) == home / ".qpilot"  # second start leaves it alone
+    with tempfile.TemporaryDirectory() as d:
+        asyncio.run(_workspace_check(Path(d) / "server_session"))
     tools = {t.name: t.annotations for t in mcp._tool_manager.list_tools()}
-    assert len(tools) == 9 and all(tools.values()), tools
+    assert len(tools) == 13 and all(tools.values()), tools
     assert tools["list_leaves"].read_only_hint and tools["edit_timesheet"].destructive_hint
     print("selfcheck ok")
 

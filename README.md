@@ -38,6 +38,18 @@ Or set it up by hand with the steps below.
 9. `get_attendance(month?, project_id?, required_hours=8)` – a month's days (status, punches, hours), counts per status,
    and the weekdays that need a correction, each with suggested times. With `project_id` it judges by that project's shift.
 
+### Workspace tools (optional)
+
+With `QPILOT_SERVER_URL` set to a qpilot-server in the server's `env`, the same `login` also signs you in to your Quarks Microsoft 365 workspace,
+reusing the Microsoft sign-in from ESS, so there is no second login. qpilot-server holds the Microsoft tokens; this machine keeps only
+a qpilot session token in `~/.qpilot/server_session` (mode 0600). Without the variable these tools say the workspace is not set up.
+
+10. `agenda(start?, end?, tz="UTC")` – calendar events for whole days, at most 31.
+11. `meeting_recap(meeting, tz="UTC")` – participants, meeting chat and transcript of a Teams meeting from the last 30 days, for the model to summarise.
+    Graph gives transcripts and meeting chat only to the organizer.
+12. `catch_up(since?)` – Teams chats with unread messages, only the unread ones.
+13. `read_chat(chat_id, since?)` – one chat's messages, oldest first.
+
 ## Slash command
 
 The server also exposes a `login` prompt, which clients that support MCP prompts show as a slash command.

@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-11
+
+### Added
+- Workspace read tools `agenda`, `meeting_recap`, `catch_up` and `read_chat`, which read your Quarks calendar, Teams meetings and chats through qpilot-server. They need `QPILOT_SERVER_URL`; without it they say the workspace is not set up and the ESS tools work as before.
+- `login` also signs in to qpilot-server, reusing the Microsoft sign-in from ESS in the same browser, so there is no second login. Its result has a `workspace` field. The session token is kept in `~/.qpilot/server_session` (mode 0600) and deleted when the server rejects it.
+- Server instructions on filling a timesheet from the day's meetings.
+- `httpx` is now a direct dependency.
+
 ## [3.0.0] - 2026-12-11
 
 ### Changed

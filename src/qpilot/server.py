@@ -4,10 +4,11 @@ from mcp.types import ToolAnnotations
 
 from qpilot import session as s
 
-INSTRUCTIONS = """Automates BreezingMinds ESS for the signed-in user: timesheets, leave and attendance.
-If a tool says there is no ESS session, call `login` (it may open a browser window for the user to sign in).
+INSTRUCTIONS = """Automates BreezingMinds ESS for the signed-in user (timesheets, leave and attendance) and reads their Quarks workspace (calendar, Teams meetings and chats).
+If a tool says there is no ESS session or the user is not signed in, call `login` (it may open a browser window for the user to sign in). One login covers ESS and the workspace.
 Write tools (submit_timesheet, edit_timesheet, apply_leave, correct_attendance) preview by default. Show the preview to the user and only call again with dry_run=false after they say yes.
-Dates are YYYY-MM-DD and times are 24h HH:MM. Attendance suggestions are estimates; let the user confirm them."""
+Dates are YYYY-MM-DD and times are 24h HH:MM. Attendance suggestions are estimates; let the user confirm them.
+To fill a timesheet from meetings, read `agenda` for the day, then `get_timesheet_options`, then show a `submit_timesheet` preview."""
 
 # Every ESS tool talks to an outside system, hence open_world_hint on all of them.
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=True)
@@ -26,12 +27,13 @@ def login_prompt() -> str:
 # login opens a window when IAM needs it, so it is not read only; repeating it is harmless.
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 async def login() -> dict:
-    """Log in to ESS. Reuses the saved browser profile silently; if IAM needs a login,
-    opens a visible browser window and waits (up to 5 min) for the user to sign in."""
+    """Log in to ESS and the Quarks workspace. Reuses the saved browser profile silently; if IAM needs
+    a login, opens a visible browser window and waits (up to 5 min) for the user to sign in."""
+    from qpilot.workspace import sign_in  # imported here because workspace registers its tools on this module's mcp
     async with s.lock:
         await s.open_browser(headless=True)
         if await s.try_silent():
-            return {"logged_in": True, "how": "silent (saved session)"}
+            return {"logged_in": True, "how": "silent (saved session)", "workspace": await sign_in()}
         await s.open_browser(headless=False)
         if not await s.try_silent():
             await s.page.bring_to_front()
@@ -40,4 +42,4 @@ async def login() -> dict:
         await s.open_browser(headless=True)  # back to headless; profile now holds the session
         if not await s.try_silent():
             raise RuntimeError("Login finished but ESS session not found.")
-        return {"logged_in": True, "how": "interactive"}
+        return {"logged_in": True, "how": "interactive", "workspace": await sign_in()}
