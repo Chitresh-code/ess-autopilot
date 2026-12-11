@@ -1,0 +1,43 @@
+"""The MCP server object, its instructions and the login tool."""
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+
+from qpilot import session as s
+
+INSTRUCTIONS = """Automates BreezingMinds ESS for the signed-in user: timesheets, leave and attendance.
+If a tool says there is no ESS session, call `login` (it may open a browser window for the user to sign in).
+Write tools (submit_timesheet, edit_timesheet, apply_leave, correct_attendance) preview by default. Show the preview to the user and only call again with dry_run=false after they say yes.
+Dates are YYYY-MM-DD and times are 24h HH:MM. Attendance suggestions are estimates; let the user confirm them."""
+
+# Every ESS tool talks to an outside system, hence open_world_hint on all of them.
+READ = ToolAnnotations(read_only_hint=True, open_world_hint=True)
+WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True)
+EDIT = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True)
+
+mcp = MCPServer("qpilot", instructions=INSTRUCTIONS)
+
+
+# Clients show MCP prompts as slash commands (Claude Code: /mcp__qpilot__login).
+@mcp.prompt(name="login", description="Sign in to ESS (opens a browser window if needed)")
+def login_prompt() -> str:
+    return "Call the qpilot `login` tool now and tell me whether I'm signed in."
+
+
+# login opens a window when IAM needs it, so it is not read only; repeating it is harmless.
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
+async def login() -> dict:
+    """Log in to ESS. Reuses the saved browser profile silently; if IAM needs a login,
+    opens a visible browser window and waits (up to 5 min) for the user to sign in."""
+    async with s.lock:
+        await s.open_browser(headless=True)
+        if await s.try_silent():
+            return {"logged_in": True, "how": "silent (saved session)"}
+        await s.open_browser(headless=False)
+        if not await s.try_silent():
+            await s.page.bring_to_front()
+            await s.page.wait_for_url(lambda u: s.on_ess(u), timeout=s.LOGIN_TIMEOUT_S * 1000)
+            await s.save_cookies()  # before closing: session-only cookies die with the browser
+        await s.open_browser(headless=True)  # back to headless; profile now holds the session
+        if not await s.try_silent():
+            raise RuntimeError("Login finished but ESS session not found.")
+        return {"logged_in": True, "how": "interactive"}

@@ -4,24 +4,29 @@ Guidance for coding agents working in this repository. User-facing install steps
 
 ## Overview
 
-A stdio MCP server that automates BreezingMinds ESS (`ess.breezingminds.com`): timesheets, leave and attendance. It runs on the user's machine because ESS signs in through IAM SSO and the server drives the user's own browser session. Published as `ess-autopilot` (to be renamed `qpilot`).
+A stdio MCP server that automates BreezingMinds ESS (`ess.breezingminds.com`): timesheets, leave and attendance. It runs on the user's machine because ESS signs in through IAM SSO and the server drives the user's own browser session.
 
-The whole server is `ess_mcp.py`: path setup, the Playwright session, ESS helpers and the `@mcp.tool()` functions. Packaging is hatchling and the wheel only includes that module.
+The package is `src/qpilot/`:
+
+- `session.py`: home folder and its migration from older names, the Playwright context, cookies, `post_json` and the lock every tool holds. Other modules use it as `s.page`, `s.lock` and so on, because `page` is reassigned when the browser reopens.
+- `server.py`: the `MCPServer`, its instructions, the shared tool annotations (`READ`, `WRITE`, `EDIT`) and the `login` tool.
+- `ess/timesheets.py`, `ess/leave.py`, `ess/attendance.py`: the tools, each registered on the one `mcp` with an annotation.
+- `__init__.py`: `main()` and `--selfcheck`, which covers the form builders, the attendance report, home migration and the tool annotations.
 
 ## Commands
 
 ```bash
 uv sync && uv run playwright install chromium
-uv run ess-autopilot --selfcheck     # must print "selfcheck ok"
-uv run ess-autopilot                 # run the server over stdio
-uvx --refresh --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot --selfcheck   # check the published build
+uv run qpilot --selfcheck     # must print "selfcheck ok"
+uv run qpilot                 # run the server over stdio
+uvx --refresh --from git+https://github.com/Chitresh-code/qpilot-local qpilot --selfcheck   # check the published build
 ```
 
 ## How ESS works
 
 - Laravel. Auth is the `brmind_session` and `XSRF-TOKEN` cookies plus the `_token` CSRF value from the page. Session cookies are saved to `cookies.json` next to the profile, mode 0600.
 - Chromium is launched with `launch_persistent_context(..., channel="chromium")` in both headless and headed mode; the headless shell cannot decrypt the profile's cookies.
-- Writes are multipart POSTs with `_token`, sent as an in-page fetch (`_post_json`). Dropdowns that ESS fills by AJAX are read from the helper endpoints directly (`/get-project`, `/get-shifts-by-project`, `/get-project-locked-dates`) instead of waiting on the DOM.
+- Writes are multipart POSTs with `_token`, sent as an in-page fetch (`post_json`). Dropdowns that ESS fills by AJAX are read from the helper endpoints directly (`/get-project`, `/get-shifts-by-project`, `/get-project-locked-dates`) instead of waiting on the DOM.
 - A rejected form comes back to its own page with an `.alert-danger`; a successful leave application lands on `/leave`.
 - Attendance calendar data is JSON from `/events`; corrections post to `/events-store`.
 - ESS shows dates as MM-DD-YYYY. Tools take and return YYYY-MM-DD.

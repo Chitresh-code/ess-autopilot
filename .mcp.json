@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "ess-autopilot": {
+    "qpilot": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
+      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
     }
   }
 }

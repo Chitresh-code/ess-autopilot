@@ -1,22 +1,22 @@
-# ESS Autopilot
+# qpilot
 
 MCP server that fills BreezingMinds ESS (`ess.breezingminds.com`) timesheets, applies for leave and requests attendance corrections through a saved Playwright browser profile.
 Each person runs it on their own machine, signed in as themselves.
 
-ESS has no token API: it uses a session cookie + CSRF token. The profile (`~/.ess-autopilot/profile`,
+ESS has no token API: it uses a session cookie + CSRF token. The profile (`~/.qpilot/profile`,
 override with `ESS_PROFILE_DIR`) stays signed in to IAM, so expired ESS sessions renew silently.
 Because Chromium drops session-only cookies on close, breezingminds cookies are also kept in
-`~/.ess-autopilot/cookies.json` (mode 0600). Treat that file like a password; delete it to log out.
-Nothing leaves your machine except requests to ESS.
+`~/.qpilot/cookies.json` (mode 0600). Treat that file like a password; delete it to log out.
+The server itself only talks to ESS and IAM, and cookies never leave your machine. What tools return (timesheets, leave, attendance) goes to your AI client, and from there to its model provider, like anything else in the chat.
 
-Docs: https://chitresh-code.github.io/ess-autopilot/
+Docs: https://chitresh-code.github.io/qpilot-local/
 
 ## Quick setup with your coding agent
 
 Paste this into Claude Code, Codex, Antigravity or OpenCode:
 
 ```text
-Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/ess-autopilot/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the ess-autopilot MCP server for me.
+Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/qpilot-local/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the qpilot MCP server for me.
 ```
 
 Or set it up by hand with the steps below.
@@ -41,7 +41,7 @@ Or set it up by hand with the steps below.
 ## Slash command
 
 The server also exposes a `login` prompt, which clients that support MCP prompts show as a slash command.
-In Claude Code it is `/mcp__ess-autopilot__login`; in other clients, type `/` and look for `login` under ess-autopilot,
+In Claude Code it is `/mcp__qpilot__login`; in other clients, type `/` and look for `login` under qpilot,
 or just ask "log in to ESS".
 
 ## Install (once)
@@ -49,7 +49,7 @@ or just ask "log in to ESS".
 Needs [uv](https://docs.astral.sh/uv/) (`brew install uv`). Then download the browser Playwright drives:
 
 ```bash
-uvx --from git+https://github.com/Chitresh-code/ess-autopilot playwright install chromium
+uvx --from git+https://github.com/Chitresh-code/qpilot-local playwright install chromium
 ```
 
 The first `login` call opens a browser window for you to sign in; after that it is silent.
@@ -57,12 +57,12 @@ The first login can take a few minutes, so Codex's config below raises its tool 
 
 ## Add to your client
 
-All clients run the same command: `uvx --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot`.
+All clients run the same command: `uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot`.
 
 ### Claude Code
 
 ```bash
-claude mcp add --scope user ess-autopilot -- uvx --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot
+claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot
 ```
 
 ### Claude Desktop
@@ -72,9 +72,9 @@ claude mcp add --scope user ess-autopilot -- uvx --from git+https://github.com/C
 ```json
 {
   "mcpServers": {
-    "ess-autopilot": {
+    "qpilot": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
+      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
     }
   }
 }
@@ -85,9 +85,9 @@ claude mcp add --scope user ess-autopilot -- uvx --from git+https://github.com/C
 `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.ess-autopilot]
+[mcp_servers.qpilot]
 command = "uvx"
-args = ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
+args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
 tool_timeout_sec = 330
 ```
 
@@ -98,9 +98,9 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
 ```json
 {
   "mcpServers": {
-    "ess-autopilot": {
+    "qpilot": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
+      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
     }
   }
 }
@@ -114,9 +114,9 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "ess-autopilot": {
+    "qpilot": {
       "type": "local",
-      "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"],
+      "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"],
       "enabled": true
     }
   }
@@ -127,13 +127,13 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
 
 ```bash
 uv sync && uv run playwright install chromium
-uv run ess-autopilot --selfcheck
+uv run qpilot --selfcheck
 ```
 
-Update to the latest version: `uvx --refresh --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot --selfcheck`, then restart your client (uvx caches the git build).
+Update to the latest version: `uvx --refresh --from git+https://github.com/Chitresh-code/qpilot-local qpilot --selfcheck`, then restart your client (uvx caches the git build).
 
-Coming from `ess-timesheet-mcp`? Remove the old server (`claude mcp remove ess-timesheet`, or delete its entry in your client's config) and add `ess-autopilot` as shown above.
-Your sign-in carries over: `~/.ess-timesheet/` is moved to `~/.ess-autopilot/` on first start.
+Coming from `ess-autopilot` or `ess-timesheet-mcp`? Remove the old server (`claude mcp remove ess-autopilot`, or delete its entry in your client's config) and add `qpilot` as shown above. Tool names and arguments are unchanged.
+Your sign-in carries over: `~/.ess-autopilot/` (or `~/.ess-timesheet/`) is moved to `~/.qpilot/` on first start.
 
 ## License
 

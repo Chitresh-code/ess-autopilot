@@ -1,6 +1,6 @@
 [project]
-name = "ess-autopilot"
-version = "2.2.0"
+name = "qpilot"
+version = "3.0.0"
 description = "MCP server that automates BreezingMinds ESS: timesheets, leave and attendance corrections"
 readme = "README.md"
 license = "MIT"
@@ -10,16 +10,16 @@ requires-python = ">=3.12,<3.14"
 dependencies = ["mcp>=2", "playwright>=1.50"]
 
 [project.urls]
-Homepage = "https://chitresh-code.github.io/ess-autopilot/"
-Repository = "https://github.com/Chitresh-code/ess-autopilot"
-Changelog = "https://github.com/Chitresh-code/ess-autopilot/blob/main/CHANGELOG.md"
+Homepage = "https://chitresh-code.github.io/qpilot-local/"
+Repository = "https://github.com/Chitresh-code/qpilot-local"
+Changelog = "https://github.com/Chitresh-code/qpilot-local/blob/main/CHANGELOG.md"
 
 [project.scripts]
-ess-autopilot = "ess_mcp:main"
+qpilot = "qpilot:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["ess_mcp.py"]
+packages = ["src/qpilot"]

@@ -1,6 +1,6 @@
-# Set up the ESS Autopilot (instructions for coding agents)
+# Set up the qpilot (instructions for coding agents)
 
-You are a coding agent setting up the `ess-autopilot` MCP server for the person you are working with.
+You are a coding agent setting up the `qpilot` MCP server for the person you are working with.
 It fills BreezingMinds ESS timesheets through a browser that signs in as them, on their machine.
 Follow these steps in order. Tell the person what you are doing at each step.
 
@@ -9,7 +9,7 @@ Follow these steps in order. Tell the person what you are doing at each step.
 - Add the server to the existing config; never overwrite or delete other MCP servers already in it.
 - Back up any config file before you edit it (copy it to `<file>.bak`).
 - Never ask for, type or store the person's ESS or IAM password. They sign in themselves in a browser window.
-- Do not read or change `~/.ess-autopilot/` (it holds their session cookies).
+- Do not read or change `~/.qpilot/` (it holds their session cookies).
 - Ask before installing anything system-wide (uv).
 
 ## 1. Make sure `uv` is installed
@@ -26,8 +26,8 @@ If it is missing, ask the person, then install it:
 ## 2. Install the browser and check the server runs
 
 ```bash
-uvx --from git+https://github.com/Chitresh-code/ess-autopilot playwright install chromium
-uvx --refresh --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot --selfcheck
+uvx --from git+https://github.com/Chitresh-code/qpilot-local playwright install chromium
+uvx --refresh --from git+https://github.com/Chitresh-code/qpilot-local qpilot --selfcheck
 ```
 
 The second command must print `selfcheck ok`. If it does not, stop and show the person the error.
@@ -38,13 +38,13 @@ Configure only the client you are (ask the person if you are unsure, or if they 
 The server is always started with:
 
 ```
-uvx --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot
+uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot
 ```
 
 ### Claude Code
 
 ```bash
-claude mcp add --scope user ess-autopilot -- uvx --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot
+claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot
 ```
 
 ### Claude Desktop
@@ -53,9 +53,9 @@ Merge into `mcpServers` of `claude_desktop_config.json`
 (macOS: `~/Library/Application Support/Claude/`, Windows: `%APPDATA%\Claude\`):
 
 ```json
-"ess-autopilot": {
+"qpilot": {
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
+  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
 }
 ```
 
@@ -64,9 +64,9 @@ Merge into `mcpServers` of `claude_desktop_config.json`
 Append to `~/.codex/config.toml` (the timeout covers the first interactive login):
 
 ```toml
-[mcp_servers.ess-autopilot]
+[mcp_servers.qpilot]
 command = "uvx"
-args = ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
+args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
 tool_timeout_sec = 330
 ```
 
@@ -76,9 +76,9 @@ Merge into `mcpServers` of `~/.gemini/antigravity/mcp_config.json`
 (also reachable from Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config):
 
 ```json
-"ess-autopilot": {
+"qpilot": {
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
+  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
 }
 ```
 
@@ -88,9 +88,9 @@ Merge into `mcp` of `~/.config/opencode/opencode.json` (create the file with
 `"$schema": "https://opencode.ai/config.json"` if it does not exist):
 
 ```json
-"ess-autopilot": {
+"qpilot": {
   "type": "local",
-  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"],
+  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"],
   "enabled": true
 }
 ```
@@ -101,8 +101,8 @@ After editing a JSON or TOML file, check it still parses.
 
 Tell the person:
 
-1. Restart the client so it loads the new server.
-2. Sign in once: run the `login` slash command (Claude Code: `/mcp__ess-autopilot__login`) or ask
+1. Restart the client so it loads the new server. If an older `ess-autopilot` or `ess-timesheet` server is configured, remove it first; the sign-in carries over.
+2. Sign in once: run the `login` slash command (Claude Code: `/mcp__qpilot__login`) or ask
    "log in to ESS". A browser window opens; they sign in there. Later logins are silent.
 3. Then they can ask things like "fill today's timesheet for project X: 8h coding on …".
    `submit_timesheet`, `edit_timesheet`, `apply_leave` and `correct_attendance` only preview (`dry_run`)

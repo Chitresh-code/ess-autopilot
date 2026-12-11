@@ -6,7 +6,7 @@ Issues and pull requests are welcome.
 
 ```bash
 uv sync && uv run playwright install chromium
-uv run ess-autopilot --selfcheck
+uv run qpilot --selfcheck
 ```
 
 `--selfcheck` must print `selfcheck ok` before you open a pull request.

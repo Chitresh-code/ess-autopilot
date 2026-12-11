@@ -6,8 +6,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-11
+
+### Changed
+- Renamed to **qpilot**. The repository is now `Chitresh-code/qpilot-local`, the command is `qpilot` and the MCP server key is `qpilot`. Tool names, arguments and results are unchanged.
+- The home folder is now `~/.qpilot`. `~/.ess-autopilot` (or `~/.ess-timesheet`) is moved there on first start, so you stay signed in.
+- The code is a `src/qpilot` package instead of one module.
+- README and site say plainly that tool results reach your AI client and its model provider.
+
 ### Added
+- Tool annotations: read only for the list and get tools, write for submit, apply and correct, destructive and idempotent for `edit_timesheet`.
+- Server instructions telling the client to log in first and to show write previews before posting.
+- `get_attendance` returns a `note` that suggested correction times are estimates.
 - `AGENTS.md` with code conventions and how ESS works, and a `CLAUDE.md` that imports it.
+
+### Migrating
+1. `claude mcp remove ess-autopilot` (or delete its entry in your client's config).
+2. Add `qpilot` as shown in the README: `uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot`.
+3. Restart your client.
 
 ## [2.2.0] - 2026-12-11
 
@@ -42,7 +58,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `AGENT_INSTRUCTIONS.md` so a coding agent can do the setup.
 - Docs site on GitHub Pages.
 
-[Unreleased]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/Chitresh-code/qpilot-local/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/Chitresh-code/qpilot-local/compare/v2.2.0...v3.0.0
 [2.2.0]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Chitresh-code/ess-autopilot/compare/v1.0.0...v2.0.0
