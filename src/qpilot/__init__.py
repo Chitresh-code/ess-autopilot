@@ -18,6 +18,7 @@ from qpilot.session import migrate_home
 
 async def _workspace_check(token_file: Path):
     """The workspace client against a fake qpilot-server: sign-in, token file mode, 401 cleanup."""
+    import json
     import httpx
     polls = []
 
@@ -26,9 +27,9 @@ async def _workspace_check(token_file: Path):
         p = req.url.path
         if p == "/auth/start":
             return ok({"login_url": "https://login/x", "poll_id": "p1"})
-        if p == "/auth/poll/p1":
-            polls.append(1)
-            return ok({"status": "pending"}, 202) if len(polls) < 2 else ok({"session_token": "tok"})
+        if p == "/auth/poll":
+            polls.append(json.loads(req.content))
+            return ok({"session_token": "tok"})
         if req.headers.get("authorization") != "Bearer tok":
             return httpx.Response(401, json={"success": False, "error": {"message": "no"}})
         return ok({"path": p, "params": dict(req.url.params)})
@@ -37,16 +38,20 @@ async def _workspace_check(token_file: Path):
         async def goto(self, url):
             assert url == "https://login/x"
 
-    real, sleep = httpx.AsyncClient, asyncio.sleep
+        async def get_attribute(self, selector, name, timeout):
+            assert (selector, name) == ("#completion-code", "data-code")
+            return "C0DE"
+
+    real = httpx.AsyncClient
     httpx.AsyncClient = lambda **kw: real(transport=httpx.MockTransport(server), **kw)
-    asyncio.sleep = lambda _: sleep(0)
     old = workspace.SERVER_URL, workspace.TOKEN, workspace.s.page
     workspace.SERVER_URL, workspace.TOKEN, workspace.s.page = "", token_file, Page()
     try:
         assert "not set up" in (await workspace.agenda())["error"]
         workspace.SERVER_URL = "http://qpilot"
         assert (await workspace.catch_up())["signed_in"] is False
-        assert await workspace.sign_in() == "signed in" and len(polls) == 2
+        assert await workspace.sign_in() == "signed in"
+        assert polls == [{"poll_id": "p1", "completion_code": "C0DE"}]
         assert stat.S_IMODE(os.stat(token_file).st_mode) == 0o600
         assert await workspace.sign_in() == "signed in (saved session)"
         out = await workspace.read_chat("19:abc@thread.v2")
@@ -54,7 +59,7 @@ async def _workspace_check(token_file: Path):
         token_file.write_text("old")
         assert (await workspace.agenda(tz="Asia/Kolkata"))["signed_in"] is False and not token_file.exists()
     finally:
-        httpx.AsyncClient, asyncio.sleep = real, sleep
+        httpx.AsyncClient = real
         workspace.SERVER_URL, workspace.TOKEN, workspace.s.page = old
 
 

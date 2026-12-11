@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-11
+
+### Changed
+- Workspace sign-in works with qpilot-server 0.4.0 and later: `login` reads the completion code from the server's sign-in page in the ESS browser and sends it with the poll id, so only the browser that finished the Microsoft sign-in can collect the session. Older servers are no longer supported.
+- The saved workspace session is checked with `GET /auth/me`, which public servers expose, instead of the Graph debug endpoint.
+
 ## [3.1.0] - 2026-12-11
 
 ### Added

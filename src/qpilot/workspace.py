@@ -3,7 +3,6 @@
 The server holds the Microsoft tokens; this machine only keeps an opaque qpilot session token, which
 works only against qpilot-server and can be revoked there. Each tool is one call to a server endpoint.
 """
-import asyncio
 import os
 from datetime import datetime
 from urllib.parse import quote
@@ -35,7 +34,7 @@ def _save(token: str) -> None:
         f.write(token)
 
 
-async def _call(method: str, path: str, params: dict | None = None, auth: bool = True) -> tuple[int, dict]:
+async def _call(method: str, path: str, params: dict | None = None, auth: bool = True, body: dict | None = None) -> tuple[int, dict]:
     if not SERVER_URL:
         raise ServerError("The workspace is not set up: QPILOT_SERVER_URL is not set in the MCP config.")
     headers = {}
@@ -47,7 +46,7 @@ async def _call(method: str, path: str, params: dict | None = None, auth: bool =
     params = {k: v for k, v in (params or {}).items() if v is not None}
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT_S) as http:
-            r = await http.request(method, SERVER_URL + path, params=params, headers=headers)
+            r = await http.request(method, SERVER_URL + path, params=params, headers=headers, json=body)
     except httpx.HTTPError as e:
         raise ServerError(f"qpilot-server is not reachable: {type(e).__name__}") from e
     body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
@@ -68,7 +67,7 @@ async def sign_in() -> str:
     try:
         if TOKEN.exists():
             try:
-                await _call("GET", "/graph/me")  # proves the saved session still works
+                await _call("GET", "/auth/me")  # proves the saved session still works
                 return "signed in (saved session)"
             except NotSignedIn:
                 pass
@@ -76,15 +75,19 @@ async def sign_in() -> str:
         try:
             await s.page.goto(start["login_url"])
         except PlaywrightError:
-            pass  # the redirect chain can abort the first navigation; the poll below decides
-        for _ in range(SIGN_IN_WAIT_S):
-            status, data = await _call("GET", f"/auth/poll/{start['poll_id']}", auth=False)
-            if status != 202:
-                _save(data["session_token"])
-                return "signed in"
-            await asyncio.sleep(1)
-        # shortcut: a Microsoft prompt (MFA, account picker) is not shown in the headless browser; add a headed retry if users hit it.
-        return "not signed in: Microsoft wanted input that the background browser cannot show."
+            pass  # the redirect chain can abort the first navigation; waiting for the code below decides
+        # The server hands out the session only with the code its callback page shows, so only the
+        # browser that finished the Microsoft sign-in can collect it.
+        try:
+            code = await s.page.get_attribute("#completion-code", "data-code", timeout=SIGN_IN_WAIT_S * 1000)
+        except PlaywrightError:
+            # shortcut: a Microsoft prompt (MFA, account picker) is not shown in the headless browser; add a headed retry if users hit it.
+            return "not signed in: Microsoft wanted input that the background browser cannot show."
+        status, data = await _call("POST", "/auth/poll", auth=False, body={"poll_id": start["poll_id"], "completion_code": code})
+        if status == 202:
+            return "not signed in: the server has not finished the sign-in; call login again."
+        _save(data["session_token"])
+        return "signed in"
     except ServerError as e:
         return f"not signed in: {e}"
 
