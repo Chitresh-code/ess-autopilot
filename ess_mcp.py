@@ -218,6 +218,76 @@ async def submit_timesheet(project_id: str, date: str, entries: list[dict], shif
         return res
 
 
+@mcp.tool()
+async def list_timesheets(page: int = 1) -> dict:
+    """List your filed timesheet rows, newest first, 20 per page.
+
+    Each row has id, project, date (dd-mm-yyyy), category, task_detail (may be cut short
+    by ESS; edit_timesheet shows the full text), hours, status and editable.
+    """
+    async with _lock:
+        await _session()
+        await _page.goto(f"{BASE}/timesheet?page={int(page)}")
+        return await _page.evaluate("""() => ({
+            showing: (document.body.innerText.match(/Showing .*? items\\./) || [''])[0],
+            rows: [...document.querySelectorAll('table tbody tr')].map(tr => {
+                const td = [...tr.querySelectorAll('td')].map(c => c.innerText.trim());
+                const view = tr.querySelector('a[title=View]'), edit = tr.querySelector('a[title=Edit]');
+                return {id: (view || edit)?.href.split('/').pop(), project: td[0], date: td[1],
+                        category: td[2], task_detail: td[3], hours: td[4], status: td[5], editable: !!edit};
+            }).filter(r => r.id),
+        })""")
+
+
+@mcp.tool()
+async def edit_timesheet(timesheet_id: str, category_id: str | None = None, hours: float | None = None,
+                         task_detail: str | None = None, shift: str | None = None,
+                         dry_run: bool = True) -> dict:
+    """Edit one pending timesheet row (ids come from list_timesheets). Approved rows can't be edited.
+
+    Only the fields you pass change; the rest keep their current values.
+    dry_run (default True): return the current row and the form that would be sent without sending it.
+    """
+    async with _lock:
+        await _session()
+        await _page.goto(f"{BASE}/timesheet/edit/{int(timesheet_id)}")
+        await _page.wait_for_load_state("networkidle")  # shift options load by ajax after render
+        form = await _page.evaluate("""() => {
+            const f = document.querySelector('#formBasicDetails');
+            if (!f) return null;
+            const opts = s => [...f.querySelectorAll(`select[name=${s}] option`)].filter(o => o.value)
+                .map(o => [o.value, o.textContent.trim()]);
+            return {fields: [...new FormData(f)], categories: opts('categoryId'), shifts: opts('shiftDuration')};
+        }""")
+        if not form:
+            raise ValueError(f"Timesheet {timesheet_id} can't be edited (not found or not pending)")
+        current = {k: v for k, v in form["fields"] if k != "_token"}
+        cats, shifts = dict(form["categories"]), [v for v, _ in form["shifts"]]
+        new = dict(current)
+        if category_id is not None:
+            if str(category_id) not in cats:
+                raise ValueError(f"category_id must be one of {cats}")
+            new["categoryId"] = str(category_id)
+        if hours is not None:
+            if not 0 < float(hours) <= 24:
+                raise ValueError("hours must be between 0 and 24")
+            new["total_hours"] = f"{float(hours):g}"
+        if task_detail is not None:
+            if not task_detail.strip():
+                raise ValueError("task_detail can't be empty")
+            new["task_detail"] = task_detail.strip()
+        if shift is not None:
+            if shift not in shifts:
+                raise ValueError(f"shift must be one of {shifts}")
+            new["shiftDuration"] = shift
+        fields = list(new.items()) + [("selectedCategory[]", cats.get(new["categoryId"], ""))]
+        if dry_run:
+            return {"dry_run": True, "current": current, "would_post": f"{BASE}/timesheet/update", "fields": fields}
+        res = await _post_json("/timesheet/update", fields)
+        res["ok"] = res["status"] == 200 and isinstance(res["body"], dict) and bool(res["body"].get("success"))
+        return res
+
+
 def _selfcheck():
     cats = {"294": "Coding", "299": "Bug Fixing"}
     sh, lk = ["11:30 AM - 8:30 PM"], ["2026-12-10"]

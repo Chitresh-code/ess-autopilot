@@ -27,6 +27,9 @@ Or set it up by hand with the steps below.
 2. `get_timesheet_options(project_id?)` – projects, categories, and per project its shifts and locked dates (last 60 days).
 3. `submit_timesheet(project_id, date, entries, shift="", dry_run=True)` – `date` is `YYYY-MM-DD`;
    `entries` is `[{"category_id": "294", "hours": 8, "task_detail": "..."}]`. Set `dry_run=false` to actually post.
+4. `list_timesheets(page=1)` – your filed rows, newest first, 20 per page, with id, status and whether each can still be edited.
+5. `edit_timesheet(timesheet_id, category_id?, hours?, task_detail?, shift?, dry_run=True)` – change one pending row;
+   fields you leave out keep their current values. Approved rows can't be edited.
 
 ## Slash command
 
