@@ -1,0 +1,6 @@
+[project]
+name = "qpilot-launcher"
+version = "0.0.0"
+description = "Claude Desktop launcher for qpilot"
+requires-python = ">=3.12"
+dependencies = []

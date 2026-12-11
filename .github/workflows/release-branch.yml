@@ -17,3 +17,17 @@ jobs:
           ref: ${{ github.event.release.tag_name }}
       # Force, so re-publishing an older tag can also roll the branch back.
       - run: git push --force origin HEAD:refs/heads/release
+
+  # Claude Desktop installs this from releases/latest/download/qpilot.mcpb.
+  mcpb:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - run: test "v$(jq -r .version mcpb/manifest.json)" = "$TAG"
+      - run: npx -y @anthropic-ai/mcpb@2 pack mcpb qpilot.mcpb
+      - run: gh release upload "$TAG" qpilot.mcpb --clobber

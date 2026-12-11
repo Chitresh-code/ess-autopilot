@@ -54,7 +54,7 @@ Skip step 4 below for Claude Code; the plugin carries the commands.
 
 ### Claude Desktop
 
-Merge into `mcpServers` of `claude_desktop_config.json`
+Prefer the extension: download https://github.com/Chitresh-code/qpilot-local/releases/latest/download/qpilot.mcpb and open it (`open qpilot.mcpb` on macOS, `start qpilot.mcpb` on Windows); the person clicks Install in Claude. If that is not possible, merge into `mcpServers` of `claude_desktop_config.json`
 (macOS: `~/Library/Application Support/Claude/`, Windows: `%APPDATA%\Claude\`):
 
 ```json
@@ -100,9 +100,30 @@ Merge into `mcp` of `~/.config/opencode/opencode.json` (create the file with
 }
 ```
 
+### GitHub Copilot CLI
+
+Run these; the plugin carries the server and the commands, so skip step 4:
+
+```bash
+copilot plugin marketplace add Chitresh-code/qpilot-local
+copilot plugin install qpilot@qpilot
+```
+
+### VS Code (GitHub Copilot)
+
+Merge into `servers` of the user `mcp.json` (macOS: `~/Library/Application Support/Code/User/mcp.json`, Windows: `%APPDATA%\Code\User\mcp.json`):
+
+```json
+"qpilot": {
+  "type": "stdio",
+  "command": "uvx",
+  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
+}
+```
+
 After editing a JSON or TOML file, check it still parses.
 
-## 4. Add the short commands (Codex, OpenCode, Antigravity)
+## 4. Add the short commands (Codex, OpenCode, Antigravity, VS Code)
 
 The `/timesheet` and `/unread` commands are agent skills in the repo's `skills/` folder. Copy them into the client's skills folder, without touching other skills there:
 
@@ -110,6 +131,7 @@ The `/timesheet` and `/unread` commands are agent skills in the repo's `skills/`
 tmp=$(mktemp -d) && git clone --depth 1 --branch release https://github.com/Chitresh-code/qpilot-local "$tmp/qpilot-local"
 mkdir -p ~/.agents/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.agents/skills/                    # Codex and OpenCode
 mkdir -p ~/.gemini/config/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.gemini/config/skills/      # Antigravity
+mkdir -p ~/.copilot/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.copilot/skills/                  # VS Code
 rm -rf "$tmp"
 ```
 

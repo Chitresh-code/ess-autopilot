@@ -41,6 +41,6 @@ uvx --from git+https://github.com/Chitresh-code/qpilot-local@release qpilot --se
 - Test against the live ESS only in dry run unless the user says yes in chat to a real post.
 - Never commit cookies, browser profiles, ESS pages or personal data.
 - Every change bumps `version` in `pyproject.toml` (semver: major for broken setups or tool calls, minor for new tools or options, patch for fixes) and adds a `CHANGELOG.md` entry before commit. `README.md`, `AGENT_INSTRUCTIONS.md` and the site in `docs/` list the tools, so update them when tools change.
-- Users install from the `release` branch, never `main`. Releasing is: tag `v<version>`, push the tag, `gh release create`; `.github/workflows/release-branch.yml` then moves `release` to that tag. Keep `@release` (or `#release` for Claude Code marketplaces) on every install command, and bump `version` in the three plugin manifests with `pyproject.toml`.
+- Users install from the `release` branch, never `main`. Releasing is: tag `v<version>`, push the tag, `gh release create`; `.github/workflows/release-branch.yml` then moves `release` to that tag. Keep `@release` (or `#release` for Claude Code marketplaces) on every install command, and bump `version` in the three plugin manifests and `mcpb/manifest.json` with `pyproject.toml` (the release workflow refuses to pack a bundle whose version does not match the tag).
 - Comments explain why, in their own terms; nothing in this repo refers to documents outside it.
 - No em dashes, no emojis.

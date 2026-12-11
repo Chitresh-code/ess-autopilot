@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "qpilot",
   "displayName": "qpilot",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "description": "BreezingMinds ESS timesheets, leave and attendance, and your Quarks calendar and Teams chats. Adds /timesheet and /unread."
 }

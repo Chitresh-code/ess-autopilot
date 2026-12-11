@@ -1,0 +1,25 @@
+{
+  "manifest_version": "0.4",
+  "name": "qpilot",
+  "display_name": "qpilot",
+  "version": "3.6.0",
+  "description": "BreezingMinds ESS timesheets, leave and attendance, and your Quarks calendar and Teams chats.",
+  "long_description": "A thin launcher: every start runs qpilot from the release branch of https://github.com/Chitresh-code/qpilot-local, so restarting Claude picks up new versions without reinstalling this extension.",
+  "author": { "name": "Chitresh Gyanani", "url": "https://github.com/Chitresh-code" },
+  "repository": { "type": "git", "url": "https://github.com/Chitresh-code/qpilot-local" },
+  "homepage": "https://github.com/Chitresh-code/qpilot-local",
+  "server": {
+    "type": "uv",
+    "entry_point": "launch.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "launch.py"]
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": { "python": ">=3.12" }
+  },
+  "keywords": ["timesheet", "leave", "attendance", "teams", "calendar"],
+  "license": "MIT"
+}

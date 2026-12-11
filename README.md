@@ -96,7 +96,9 @@ claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh
 
 ### Claude Desktop
 
-`claude_desktop_config.json` (Settings → Developer → Edit Config):
+Download [qpilot.mcpb](https://github.com/Chitresh-code/qpilot-local/releases/latest/download/qpilot.mcpb) and open it; Claude asks to install the extension. It starts qpilot from the `release` branch, so restarting Claude is the update. You do not need uv or the Chromium step above.
+
+Or add it by hand to `claude_desktop_config.json` (Settings → Developer → Edit Config):
 
 ```json
 {
@@ -159,6 +161,35 @@ Or install it as a plugin with the server and skills: `agy plugin install https:
 ```
 
 For `/timesheet` and `/unread`, copy the repo's `skills/` folders into `~/.agents/skills/` (OpenCode also reads `~/.config/opencode/skills/`). OpenCode plugins are JavaScript, so there is no qpilot plugin for it.
+
+### GitHub Copilot CLI
+
+Install the plugin, which brings the server and the `/timesheet` and `/unread` skills:
+
+```bash
+copilot plugin marketplace add Chitresh-code/qpilot-local
+copilot plugin install qpilot@qpilot
+```
+
+The marketplace command takes no branch, so the skills come from `main`; the server still runs from `release`.
+
+### VS Code (GitHub Copilot)
+
+`.vscode/mcp.json` in a project, or the user `mcp.json` (Command Palette → MCP: Open User Configuration):
+
+```json
+{
+  "servers": {
+    "qpilot": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
+    }
+  }
+}
+```
+
+For `/timesheet` and `/unread`, copy the repo's `skills/` folders into `~/.copilot/skills/`.
 
 ## Develop
 

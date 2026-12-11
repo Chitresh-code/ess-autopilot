@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-12
+
+### Added
+
+- Claude Desktop extension: download `qpilot.mcpb` from the latest release and open it. It is a small launcher that starts qpilot from the `release` branch and installs Chromium if needed, so it updates on restart and never needs reinstalling. It also avoids the `uvx` not-on-PATH problem of the manual config.
+- Install docs for GitHub Copilot CLI (plugin, with skills) and VS Code (MCP config).
+- The release workflow packs and attaches `qpilot.mcpb` to every release.
+
+### Upgrade
+
+- Claude Desktop users on the manual `claude_desktop_config.json` entry can switch: remove the `qpilot` entry, then install the extension. Keep only one, since both would share the same ESS browser profile.
+
 ## [3.5.0] - 2026-12-12
 
 ### Changed

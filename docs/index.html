@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>qpilot</title>
-<meta name="description" content="An MCP server that fills BreezingMinds ESS timesheets, leave and attendance corrections from Claude, Codex, Antigravity or OpenCode.">
+<meta name="description" content="An MCP server that fills BreezingMinds ESS timesheets, leave and attendance corrections from Claude, Codex, GitHub Copilot, Antigravity or OpenCode.">
 <style>
   :root {
     --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b6861; --line: #e4e1da;
@@ -65,7 +65,7 @@
 
   <div class="hero">
     <p>Set it up in one step</p>
-    <p class="hint">Paste this into Claude Code, Codex, Antigravity or OpenCode:</p>
+    <p class="hint">Paste this into Claude Code, Codex, GitHub Copilot, Antigravity or OpenCode:</p>
     <div class="block"><pre class="wrap"><code id="agent-prompt">Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/qpilot-local/refs/heads/release/AGENT_INSTRUCTIONS.md to set up the qpilot MCP server for me.</code></pre><button class="copy" type="button">Copy</button></div>
   </div>
 
@@ -87,6 +87,7 @@
     <button role="tab" aria-selected="false" aria-controls="p-codex" id="t-codex" tabindex="-1">Codex</button>
     <button role="tab" aria-selected="false" aria-controls="p-antigravity" id="t-antigravity" tabindex="-1">Antigravity</button>
     <button role="tab" aria-selected="false" aria-controls="p-opencode" id="t-opencode" tabindex="-1">OpenCode</button>
+    <button role="tab" aria-selected="false" aria-controls="p-copilot" id="t-copilot" tabindex="-1">Copilot</button>
   </div>
 
   <section class="panel" role="tabpanel" id="p-claude-code" aria-labelledby="t-claude-code">
@@ -96,7 +97,7 @@
   </section>
 
   <section class="panel" role="tabpanel" id="p-claude-desktop" aria-labelledby="t-claude-desktop" hidden>
-    <p class="muted">Settings → Developer → Edit Config, add under <code>mcpServers</code>:</p>
+    <p class="muted">Download <a href="https://github.com/Chitresh-code/qpilot-local/releases/latest/download/qpilot.mcpb">qpilot.mcpb</a> and open it, then click Install in Claude. It updates when you restart Claude. Or add it by hand: Settings → Developer → Edit Config, under <code>mcpServers</code>:</p>
     <div class="block"><pre><code>"qpilot": {
   "command": "uvx",
   "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
@@ -129,6 +130,19 @@ tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</butt
   "enabled": true
 }</code></pre><button class="copy" type="button">Copy</button></div>
     <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, copy the repo’s <code>skills/</code> folders into <code>~/.agents/skills/</code>.</p>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-copilot" aria-labelledby="t-copilot" hidden>
+    <p class="muted">Copilot CLI: install the plugin, which adds the server and the <code>/timesheet</code> and <code>/unread</code> commands.</p>
+    <div class="block"><pre><code>copilot plugin marketplace add Chitresh-code/qpilot-local
+copilot plugin install qpilot@qpilot</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">VS Code: Command Palette → MCP: Open User Configuration, add under <code>servers</code>:</p>
+    <div class="block"><pre><code>"qpilot": {
+  "type": "stdio",
+  "command": "uvx",
+  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
+}</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="muted">For the commands in VS Code, copy the repo’s <code>skills/</code> folders into <code>~/.copilot/skills/</code>.</p>
   </section>
 
   <h2>Tools</h2>
