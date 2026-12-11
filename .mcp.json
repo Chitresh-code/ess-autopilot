@@ -2,7 +2,7 @@
   "mcpServers": {
     "qpilot": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
     }
   }
 }

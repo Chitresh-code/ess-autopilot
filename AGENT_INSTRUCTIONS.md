@@ -26,8 +26,8 @@ If it is missing, ask the person, then install it:
 ## 2. Install the browser and check the server runs
 
 ```bash
-uvx --from git+https://github.com/Chitresh-code/qpilot-local playwright install chromium
-uvx --refresh --from git+https://github.com/Chitresh-code/qpilot-local qpilot --selfcheck
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release qpilot --selfcheck
 ```
 
 The second command must print `selfcheck ok`. If it does not, stop and show the person the error.
@@ -38,7 +38,7 @@ Configure only the client you are (ask the person if you are unsure, or if they 
 The server is always started with:
 
 ```
-uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release qpilot
 ```
 
 ### Claude Code
@@ -46,7 +46,7 @@ uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot
 Claude Code installs qpilot as a plugin, which brings the server and the `/timesheet` and `/unread` commands. If `claude mcp list` already shows `qpilot`, remove it first (`claude mcp remove qpilot --scope user`), or two copies of the server run. Then tell the person to type these two commands in Claude Code (you cannot run them for them):
 
 ```text
-/plugin marketplace add Chitresh-code/qpilot-local
+/plugin marketplace add Chitresh-code/qpilot-local#release
 /plugin install qpilot@qpilot
 ```
 
@@ -60,7 +60,7 @@ Merge into `mcpServers` of `claude_desktop_config.json`
 ```json
 "qpilot": {
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
 }
 ```
 
@@ -71,7 +71,7 @@ Append to `~/.codex/config.toml` (the timeout covers the first interactive login
 ```toml
 [mcp_servers.qpilot]
 command = "uvx"
-args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
 tool_timeout_sec = 330
 ```
 
@@ -83,7 +83,7 @@ Merge into `mcpServers` of `~/.gemini/config/mcp_config.json`
 ```json
 "qpilot": {
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
 }
 ```
 
@@ -95,7 +95,7 @@ Merge into `mcp` of `~/.config/opencode/opencode.json` (create the file with
 ```json
 "qpilot": {
   "type": "local",
-  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"],
+  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"],
   "enabled": true
 }
 ```
@@ -107,7 +107,7 @@ After editing a JSON or TOML file, check it still parses.
 The `/timesheet` and `/unread` commands are agent skills in the repo's `skills/` folder. Copy them into the client's skills folder, without touching other skills there:
 
 ```bash
-tmp=$(mktemp -d) && git clone --depth 1 https://github.com/Chitresh-code/qpilot-local "$tmp/qpilot-local"
+tmp=$(mktemp -d) && git clone --depth 1 --branch release https://github.com/Chitresh-code/qpilot-local "$tmp/qpilot-local"
 mkdir -p ~/.agents/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.agents/skills/                    # Codex and OpenCode
 mkdir -p ~/.gemini/config/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.gemini/config/skills/      # Antigravity
 rm -rf "$tmp"

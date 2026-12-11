@@ -16,7 +16,7 @@ Docs: https://chitresh-code.github.io/qpilot-local/
 Paste this into Claude Code, Codex, Antigravity or OpenCode:
 
 ```text
-Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/qpilot-local/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the qpilot MCP server for me.
+Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/qpilot-local/refs/heads/release/AGENT_INSTRUCTIONS.md to set up the qpilot MCP server for me.
 ```
 
 Or set it up by hand with the steps below.
@@ -67,7 +67,7 @@ In clients without these skills, ask in plain words: "fill my timesheet for yest
 Needs [uv](https://docs.astral.sh/uv/) (`brew install uv`). Then download the browser Playwright drives:
 
 ```bash
-uvx --from git+https://github.com/Chitresh-code/qpilot-local playwright install chromium
+uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium
 ```
 
 The first `login` call opens a browser window for you to sign in; after that it is silent.
@@ -75,14 +75,14 @@ The first login can take a few minutes, so Codex's config below raises its tool 
 
 ## Add to your client
 
-All clients run the same command: `uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot`.
+All clients run the same command: `uvx --from git+https://github.com/Chitresh-code/qpilot-local@release qpilot`.
 
 ### Claude Code (plugin, recommended)
 
 The plugin adds the server, the commands and the rules in one go:
 
 ```text
-/plugin marketplace add Chitresh-code/qpilot-local
+/plugin marketplace add Chitresh-code/qpilot-local#release
 /plugin install qpilot@qpilot
 ```
 
@@ -91,7 +91,7 @@ If you added qpilot before with `claude mcp add`, remove that first (`claude mcp
 Server only, without the commands:
 
 ```bash
-claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh-code/qpilot-local qpilot
+claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh-code/qpilot-local@release qpilot
 ```
 
 ### Claude Desktop
@@ -103,7 +103,7 @@ claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh
   "mcpServers": {
     "qpilot": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
     }
   }
 }
@@ -116,11 +116,11 @@ claude mcp add --scope user qpilot -- uvx --from git+https://github.com/Chitresh
 ```toml
 [mcp_servers.qpilot]
 command = "uvx"
-args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
 tool_timeout_sec = 330
 ```
 
-Or install it as a plugin, which brings the server and the `/timesheet` and `/unread` skills: run `codex plugin marketplace add Chitresh-code/qpilot-local`, then open `/plugins` in Codex, install qpilot and start a new session. Keep the timeout line above in `config.toml` either way.
+Or install it as a plugin, which brings the server and the `/timesheet` and `/unread` skills: run `codex plugin marketplace add Chitresh-code/qpilot-local@release`, then open `/plugins` in Codex, install qpilot and start a new session. Keep the timeout line above in `config.toml` either way.
 
 Without the plugin, get the skills by copying the repo's `skills/` folders into `~/.agents/skills/`.
 
@@ -133,7 +133,7 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
   "mcpServers": {
     "qpilot": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+      "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
     }
   }
 }
@@ -151,7 +151,7 @@ Or install it as a plugin with the server and skills: `agy plugin install https:
   "mcp": {
     "qpilot": {
       "type": "local",
-      "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"],
+      "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"],
       "enabled": true
     }
   }
@@ -167,7 +167,7 @@ uv sync && uv run playwright install chromium
 uv run qpilot --selfcheck
 ```
 
-Update to the latest version: `uvx --refresh --from git+https://github.com/Chitresh-code/qpilot-local qpilot --selfcheck`, then restart your client (uvx caches the git build).
+Updates: every client starts the server from the `release` branch, which only moves when a version is released, and uv checks for a newer one each time it starts the server. Restart your client to update the tools. Plugin skills update through the client: Codex upgrades by itself; in Claude Code turn on auto-update once for the `qpilot` marketplace in `/plugin`, Marketplaces tab. If you set qpilot up before 3.5.0, add `@release` after `qpilot-local` in your MCP config (plugin installs: remove the marketplace and add it again with the commands above).
 
 Coming from `ess-autopilot` or `ess-timesheet-mcp`? Remove the old server (`claude mcp remove ess-autopilot`, or delete its entry in your client's config) and add `qpilot` as shown above. Tool names and arguments are unchanged.
 Your sign-in carries over: `~/.ess-autopilot/` (or `~/.ess-timesheet/`) is moved to `~/.qpilot/` on first start.

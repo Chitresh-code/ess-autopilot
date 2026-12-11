@@ -6,6 +6,22 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-12
+
+### Changed
+
+- Every install command now uses the `release` branch, which only moves when a version is released, so unreleased work on `main` no longer reaches users. The server command is `uvx --from git+https://github.com/Chitresh-code/qpilot-local@release qpilot`; plugin marketplaces are `Chitresh-code/qpilot-local#release` (Claude Code) and `Chitresh-code/qpilot-local@release` (Codex).
+- Updating is a client restart: uv checks the `release` branch each time it starts the server. The `uvx --refresh` step is gone from the docs.
+
+### Added
+
+- A workflow that moves the `release` branch to each published GitHub release.
+
+### Upgrade
+
+- Hand-written MCP configs: add `@release` after `qpilot-local` in the `--from` URL. Older configs keep working but follow `main`.
+- Plugin installs: remove the `qpilot` marketplace and add it again with the new command. In Claude Code, turn on auto-update for it in `/plugin`, Marketplaces tab.
+
 ## [3.4.1] - 2026-12-11
 
 ### Added

@@ -66,7 +66,7 @@
   <div class="hero">
     <p>Set it up in one step</p>
     <p class="hint">Paste this into Claude Code, Codex, Antigravity or OpenCode:</p>
-    <div class="block"><pre class="wrap"><code id="agent-prompt">Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/qpilot-local/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the qpilot MCP server for me.</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="block"><pre class="wrap"><code id="agent-prompt">Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/qpilot-local/refs/heads/release/AGENT_INSTRUCTIONS.md to set up the qpilot MCP server for me.</code></pre><button class="copy" type="button">Copy</button></div>
   </div>
 
   <h2>Then sign in once</h2>
@@ -78,7 +78,7 @@
 
   <h2>Set it up by hand</h2>
   <p>Needs <a href="https://docs.astral.sh/uv/">uv</a>. Install the browser it drives:</p>
-  <div class="block"><pre><code>uvx --from git+https://github.com/Chitresh-code/qpilot-local playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div>
+  <div class="block"><pre><code>uvx --from git+https://github.com/Chitresh-code/qpilot-local@release playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div>
   <p>Then add the server to your client:</p>
 
   <div class="tabs" role="tablist" aria-label="Client">
@@ -91,7 +91,7 @@
 
   <section class="panel" role="tabpanel" id="p-claude-code" aria-labelledby="t-claude-code">
     <p class="muted">Install the plugin, which adds the server and the <code>/timesheet</code> and <code>/unread</code> commands. If you added qpilot before with <code>claude mcp add</code>, run <code>claude mcp remove qpilot --scope user</code> first.</p>
-    <div class="block"><pre><code>/plugin marketplace add Chitresh-code/qpilot-local
+    <div class="block"><pre><code>/plugin marketplace add Chitresh-code/qpilot-local#release
 /plugin install qpilot@qpilot</code></pre><button class="copy" type="button">Copy</button></div>
   </section>
 
@@ -99,7 +99,7 @@
     <p class="muted">Settings → Developer → Edit Config, add under <code>mcpServers</code>:</p>
     <div class="block"><pre><code>"qpilot": {
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
 }</code></pre><button class="copy" type="button">Copy</button></div>
   </section>
 
@@ -107,16 +107,16 @@
     <p class="muted">Append to <code>~/.codex/config.toml</code>. The timeout covers the first interactive login.</p>
     <div class="block"><pre><code>[mcp_servers.qpilot]
 command = "uvx"
-args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
 tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</button></div>
-    <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, install the plugin (<code>codex plugin marketplace add Chitresh-code/qpilot-local</code>, then <code>/plugins</code>) or copy the repo’s <code>skills/</code> folders into <code>~/.agents/skills/</code>.</p>
+    <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, install the plugin (<code>codex plugin marketplace add Chitresh-code/qpilot-local@release</code>, then <code>/plugins</code>) or copy the repo’s <code>skills/</code> folders into <code>~/.agents/skills/</code>.</p>
   </section>
 
   <section class="panel" role="tabpanel" id="p-antigravity" aria-labelledby="t-antigravity" hidden>
     <p class="muted">Agent panel → <code>...</code> → MCP Servers → Manage MCP Servers → View raw config, add under <code>mcpServers</code>:</p>
     <div class="block"><pre><code>"qpilot": {
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
+  "args": ["--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"]
 }</code></pre><button class="copy" type="button">Copy</button></div>
     <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, install the plugin (<code>agy plugin install https://github.com/Chitresh-code/qpilot-local</code>) or copy the repo’s <code>skills/</code> folders into <code>~/.gemini/config/skills/</code>.</p>
   </section>
@@ -125,7 +125,7 @@ tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</butt
     <p class="muted">Add under <code>mcp</code> in <code>~/.config/opencode/opencode.json</code>:</p>
     <div class="block"><pre><code>"qpilot": {
   "type": "local",
-  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"],
+  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/qpilot-local@release", "qpilot"],
   "enabled": true
 }</code></pre><button class="copy" type="button">Copy</button></div>
     <p class="muted">For <code>/timesheet</code> and <code>/unread</code>, copy the repo’s <code>skills/</code> folders into <code>~/.agents/skills/</code>.</p>
@@ -154,8 +154,8 @@ tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</butt
   </ul>
 
   <h2>Update</h2>
-  <div class="block"><pre><code>uvx --refresh --from git+https://github.com/Chitresh-code/qpilot-local qpilot --selfcheck</code></pre><button class="copy" type="button">Copy</button></div>
-  <p class="muted">Then restart your client.</p>
+  <p>Restart your client. The server runs from the <code>release</code> branch, which only moves when a version is released, and uv picks up a new one on start. Plugin skills update through the client: Codex upgrades by itself; in Claude Code turn on auto-update for the <code>qpilot</code> marketplace once in <code>/plugin</code>, Marketplaces tab.</p>
+  <p class="muted">Set up before 3.5.0? Add <code>@release</code> after <code>qpilot-local</code> in your MCP config.</p>
 
   <footer>Source and issues: <a href="https://github.com/Chitresh-code/qpilot-local">github.com/Chitresh-code/qpilot-local</a>. Not an official BreezingMinds product.</footer>
 </main>

@@ -1,0 +1,19 @@
+# Clients install from the release branch, so it must only ever point at a published version.
+name: Move release branch
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      # Force, so re-publishing an older tag can also roll the branch back.
+      - run: git push --force origin HEAD:refs/heads/release
