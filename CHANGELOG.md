@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-11
+
+### Added
+- MCP server with three tools: `login`, `get_timesheet_options` and `submit_timesheet` (dry run by default).
+- Silent re-login from a saved Playwright browser profile, with session cookies kept in `~/.ess-timesheet/`.
+- `login` MCP prompt, shown as a slash command in clients that support prompts.
+- `ess-timesheet-mcp` command, runnable with `uvx` straight from GitHub.
+- Setup configs for Claude Code, Claude Desktop, Codex, Antigravity and OpenCode.
+- `AGENT_INSTRUCTIONS.md` so a coding agent can do the setup.
+- Docs site on GitHub Pages.
+
+[Unreleased]: https://github.com/Chitresh-code/ess-timesheet-mcp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Chitresh-code/ess-timesheet-mcp/releases/tag/v0.1.0

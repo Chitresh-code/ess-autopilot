@@ -121,3 +121,7 @@ uv run ess-timesheet-mcp --selfcheck
 ```
 
 Update to the latest version: `uvx --refresh --from git+https://github.com/Chitresh-code/ess-timesheet-mcp ess-timesheet-mcp --selfcheck`, then restart your client (uvx caches the git build).
+
+## License
+
+[MIT](LICENSE). Not an official BreezingMinds product. See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
