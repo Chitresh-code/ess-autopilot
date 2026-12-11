@@ -108,4 +108,4 @@ uv sync && uv run playwright install chromium
 uv run ess-timesheet-mcp --selfcheck
 ```
 
-Update to the latest version: `uv cache clean ess-timesheet-mcp` (uvx caches the git build).
+Update to the latest version: `uvx --refresh --from git+https://github.com/Chitresh-code/ess-timesheet-mcp ess-timesheet-mcp --selfcheck`, then restart your client (uvx caches the git build).
