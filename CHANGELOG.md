@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.6.1] - 2026-12-12
+
+### Changed
+
+- The product name is now written QPilot in every place people see it: the Claude Desktop extension, plugin listings, the docs site and the README. Commands, the package name and config keys stay `qpilot`, so nothing needs reinstalling.
+- Plain-language descriptions for the Claude Desktop extension and the plugin listings, written for the people using QPilot rather than for developers.
+
+### Added
+
+- QPilot icon: a green hexagon with a pilot's ring and pointer, in the Quarks colours. It shows on the Claude Desktop extension, the Claude Code and Codex plugin listings, and as the docs site favicon.
+
 ## [3.6.0] - 2026-12-12
 
 ### Added

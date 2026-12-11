@@ -183,7 +183,7 @@ async function send(dryRun) {
 
 new ResizeObserver(() => notify("ui/notifications/size-changed", { height: document.documentElement.scrollHeight }))
   .observe(document.documentElement);
-rpc("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "qpilot timesheet", version: "1" }, appCapabilities: {} })
+rpc("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "QPilot timesheet", version: "1" }, appCapabilities: {} })
   .then(() => notify("ui/notifications/initialized", {}))
   .catch(() => {});
 </script>

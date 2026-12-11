@@ -8,7 +8,7 @@
     {
       "name": "qpilot",
       "source": "./",
-      "description": "BreezingMinds ESS timesheets, leave and attendance, and your Quarks calendar and Teams chats.",
+      "description": "Your work assistant at Quarks: fill timesheets, apply for leave, fix attendance and catch up on Teams, just by asking.",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"

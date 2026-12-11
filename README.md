@@ -1,6 +1,8 @@
-# qpilot
+# QPilot
 
-MCP server that fills BreezingMinds ESS (`ess.breezingminds.com`) timesheets, applies for leave and requests attendance corrections through a saved Playwright browser profile.
+Your work assistant at Quarks: fill timesheets, apply for leave, fix attendance and catch up on Teams, just by asking your AI assistant. Nothing is filed or sent until you approve it.
+
+For developers: an MCP server that fills BreezingMinds ESS (`ess.breezingminds.com`) timesheets, applies for leave and requests attendance corrections through a saved Playwright browser profile.
 Each person runs it on their own machine, signed in as themselves.
 
 ESS has no token API: it uses a session cookie + CSRF token. The profile (`~/.qpilot/profile`,
