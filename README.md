@@ -1,6 +1,6 @@
 # ESS Autopilot
 
-MCP server that fills BreezingMinds ESS (`ess.breezingminds.com`) timesheets through a saved Playwright browser profile.
+MCP server that fills BreezingMinds ESS (`ess.breezingminds.com`) timesheets, applies for leave and requests attendance corrections through a saved Playwright browser profile.
 Each person runs it on their own machine, signed in as themselves.
 
 ESS has no token API: it uses a session cookie + CSRF token. The profile (`~/.ess-autopilot/profile`,
@@ -30,6 +30,11 @@ Or set it up by hand with the steps below.
 4. `list_timesheets(page=1)` – your filed rows, newest first, 20 per page, with id, status and whether each can still be edited.
 5. `edit_timesheet(timesheet_id, category_id?, hours?, task_detail?, shift?, dry_run=True)` – change one pending row;
    fields you leave out keep their current values. Approved rows can't be edited.
+6. `list_leaves()` – leave types with the days you have available, plus your pending leave requests.
+7. `apply_leave(leave_type_id, from_date, reason, to_date?, half_day_start?, half_day_end?, dry_run=True)` – dates `YYYY-MM-DD`;
+   for a half day give one date and `HH:MM` start/end (max 4 hours). Optional Holiday takes one date from ESS's list.
+8. `correct_attendance(date, reason, in_time?, out_time?, dry_run=True)` – ask to fix a past weekday's punch in/out
+   (24h `HH:MM`); your manager approves it.
 
 ## Slash command
 

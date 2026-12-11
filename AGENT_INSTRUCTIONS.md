@@ -105,4 +105,5 @@ Tell the person:
 2. Sign in once: run the `login` slash command (Claude Code: `/mcp__ess-autopilot__login`) or ask
    "log in to ESS". A browser window opens; they sign in there. Later logins are silent.
 3. Then they can ask things like "fill today's timesheet for project X: 8h coding on …".
-   `submit_timesheet` and `edit_timesheet` only preview (`dry_run`) unless they confirm the change.
+   `submit_timesheet`, `edit_timesheet`, `apply_leave` and `correct_attendance` only preview (`dry_run`)
+   unless they confirm the change.

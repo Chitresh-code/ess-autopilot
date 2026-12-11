@@ -1,7 +1,7 @@
 [project]
 name = "ess-autopilot"
-version = "2.0.0"
-description = "MCP server that automates BreezingMinds ESS: timesheets now, more ESS tasks to come"
+version = "2.1.0"
+description = "MCP server that automates BreezingMinds ESS: timesheets, leave and attendance corrections"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

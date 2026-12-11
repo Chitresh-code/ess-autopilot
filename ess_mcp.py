@@ -1,4 +1,4 @@
-"""ess-autopilot: MCP server that automates BreezingMinds ESS (timesheets for now).
+"""ess-autopilot: MCP server that automates BreezingMinds ESS: timesheets, leave and attendance.
 
 ESS has no token API: it uses a Laravel session cookie + CSRF token. A Playwright
 browser profile saved on disk stays signed in to IAM, so ESS sessions renew silently.
@@ -157,8 +157,14 @@ async def _post_json(path: str, fields: dict) -> object:
             const r = await fetch(url, {method: 'POST', body: fd,
                 headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}});
             const text = await r.text();
-            try { return {status: r.status, body: JSON.parse(text)}; }
-            catch { return {status: r.status, body: text.slice(0, 2000)}; }
+            try { return {status: r.status, url: r.url, body: JSON.parse(text)}; }
+            catch {
+                // HTML forms redirect to a page whose .alert boxes carry ESS's result message.
+                const alerts = [...new DOMParser().parseFromString(text, 'text/html')
+                    .querySelectorAll('.alert-danger, .alert-success')]
+                    .map(e => e.textContent.replace(/\\s+/g, ' ').replace(/^×\\s*/, '').trim()).filter(Boolean);
+                return {status: r.status, url: r.url, body: alerts.length ? {alerts} : text.slice(0, 2000)};
+            }
         }""",
         [BASE + path, list(fields.items()) if isinstance(fields, dict) else fields],
     )
@@ -288,6 +294,137 @@ async def edit_timesheet(timesheet_id: str, category_id: str | None = None, hour
         return res
 
 
+async def _leave_types() -> list[dict]:
+    """Leave types from the Apply Leave form; ESS writes each balance into its option label."""
+    await _page.goto(f"{BASE}/add-leave")
+    opts = await _page.eval_on_selector('select[name=leaveType]', """s => [...s.options].filter(o => o.value)
+        .map(o => [o.value, o.textContent.replace(/\\s+/g, ' ').trim()])""")
+    types = []
+    for value, label in opts:
+        name, _, rest = label.partition(" - ")
+        types.append({"id": value, "name": name.strip(), "available": float(rest.split()[0]) if rest else None})
+    return types
+
+
+async def _pending_leaves() -> list[dict]:
+    await _page.goto(f"{BASE}/leave")  # list defaults to the Pending filter
+    return await _page.evaluate("""() => [...document.querySelectorAll('table tbody tr')].map(tr => {
+        const td = [...tr.querySelectorAll('td')].map(c => c.innerText.trim());
+        return {type: td[0], from: td[1], to: td[2], days: td[3], status: td[6]};
+    }).filter(r => r.to)""")
+
+
+@mcp.tool()
+async def list_leaves() -> dict:
+    """List leave types with the days you have available (null = no balance tracked, e.g. LWP),
+    plus your pending leave requests."""
+    async with _lock:
+        await _session()
+        return {"leave_types": await _leave_types(), "pending_requests": await _pending_leaves()}
+
+
+def _day(iso: str) -> datetime:
+    return datetime.strptime(iso, "%Y-%m-%d")
+
+
+def build_leave_fields(leave_type_id: str, types: list[dict], from_date: str, to_date: str, reason: str,
+                       half_day: tuple[str, str] | None = None,
+                       optional_dates: list[str] | None = None) -> list[tuple[str, str]]:
+    """Build the /add-leave-Form form, applying the same rules as the ESS page.
+    half_day: (start, end) as HH:MM for a half day. optional_dates: allowed dates for Optional Holiday."""
+    if str(leave_type_id) not in {t["id"] for t in types}:
+        raise ValueError(f"leave_type_id must be one of {[(t['id'], t['name']) for t in types]}")
+    start, end = _day(from_date), _day(to_date)
+    if end < start:
+        raise ValueError("to_date is before from_date")
+    if start.weekday() > 4 or end.weekday() > 4:
+        raise ValueError("leave can't start or end on a weekend")
+    if not reason.strip():
+        raise ValueError("reason is required")
+    fields = [("random", ""), ("leaveType", str(leave_type_id)),
+              ("leaveFromDate", start.strftime("%d-%m-%Y")), ("leaveToDate", end.strftime("%d-%m-%Y"))]
+    if optional_dates is not None:  # Optional Holiday: one listed date, no duration choice
+        if start != end or half_day or start.strftime("%m-%d-%Y") not in optional_dates:
+            dates = sorted(datetime.strptime(d, "%m-%d-%Y").strftime("%Y-%m-%d") for d in optional_dates)
+            raise ValueError(f"Optional Holiday must be one full day from {dates}")
+    elif half_day:
+        if start != end:
+            raise ValueError("half day leave needs from_date == to_date")
+        a, b = (datetime.strptime(t, "%H:%M") for t in half_day)
+        if a.minute % 30 or b.minute % 30 or not timedelta(0) < b - a <= timedelta(hours=4):
+            raise ValueError("half day must be at most 4 hours, on :00 or :30")
+        fields += [("leaveDuration", "HALF_DAY"), ("leaveFromTime", a.strftime("%H:%M:%S")),
+                   ("leaveToTime", b.strftime("%H:%M:%S"))]
+    elif start == end:
+        fields.append(("leaveDuration", "FULL_DAY"))
+    return fields + [("remark", reason.strip())]
+
+
+@mcp.tool()
+async def apply_leave(leave_type_id: str, from_date: str, reason: str, to_date: str | None = None,
+                      half_day_start: str | None = None, half_day_end: str | None = None,
+                      dry_run: bool = True) -> dict:
+    """Apply for leave (ids from list_leaves). Dates YYYY-MM-DD; to_date defaults to from_date.
+
+    Half day: give from_date only plus half_day_start/half_day_end as HH:MM (max 4 hours).
+    dry_run (default True): return the form that would be sent, and your balance, without sending it.
+    """
+    async with _lock:
+        await _session()
+        types = await _leave_types()
+        kind = next((t for t in types if t["id"] == str(leave_type_id)), None)
+        optional = None
+        if kind and kind["name"] == "Optional Holiday":
+            optional = await _page.evaluate("u => fetch(u).then(r => r.json())",
+                                            f"{BASE}/get-optional-holiday-list/{kind['id']}")
+        half = (half_day_start, half_day_end) if half_day_start or half_day_end else None
+        fields = build_leave_fields(leave_type_id, types, from_date, to_date or from_date, reason, half, optional)
+        if dry_run:
+            return {"dry_run": True, "leave_type": kind, "would_post": f"{BASE}/add-leave-Form", "fields": fields}
+        res = await _post_json("/add-leave-Form", fields)
+        res["ok"] = res["url"].rstrip("/").endswith("/leave")  # rejected forms go back to /add-leave
+        return res
+
+
+def build_correction_fields(date: str, reason: str, in_time: str | None, out_time: str | None,
+                            today: datetime | None = None) -> list[tuple[str, str]]:
+    """Build the /events-store form the My Attendance correction dialog sends. Times are HH:MM."""
+    day = _day(date)
+    if day.weekday() > 4 or day > (today or datetime.now()):
+        raise ValueError("can only correct a past or current weekday")
+    if not (in_time or out_time):
+        raise ValueError("give in_time, out_time or both")
+    for t in filter(None, (in_time, out_time)):
+        datetime.strptime(t, "%H:%M")
+    if in_time and out_time and out_time <= in_time:
+        raise ValueError("out_time must be after in_time")
+    if not reason.strip():
+        raise ValueError("reason is required")
+    scope = "both" if in_time and out_time else "in" if in_time else "out"
+    return [("request_date", day.strftime("%d-%m-%Y")), ("request_type", "time_correction"),
+            ("update_scope", scope), ("in_time", in_time or ""), ("out_time", out_time or ""),
+            ("comment", reason.strip())]
+
+
+@mcp.tool()
+async def correct_attendance(date: str, reason: str, in_time: str | None = None, out_time: str | None = None,
+                             dry_run: bool = True) -> dict:
+    """Request an attendance correction for one past weekday (YYYY-MM-DD).
+
+    Give in_time, out_time or both as 24h HH:MM (e.g. "09:30", "18:00"). Your manager approves it.
+    dry_run (default True): return the form that would be sent without sending it.
+    """
+    async with _lock:
+        fields = build_correction_fields(date, reason, in_time, out_time)
+        if dry_run:
+            return {"dry_run": True, "would_post": f"{BASE}/events-store", "fields": fields}
+        await _session()
+        await _page.goto(f"{BASE}/my-attendance")
+        res = await _post_json("/events-store", fields)
+        res["ok"] = res["status"] == 200 and isinstance(res["body"], dict) and bool(res["body"].get("success"))
+        return res
+
+
 def _selfcheck():
     cats = {"294": "Coding", "299": "Bug Fixing"}
     sh, lk = ["11:30 AM - 8:30 PM"], ["2026-12-10"]
@@ -310,6 +447,33 @@ def _selfcheck():
         try:
             build_fields("1", "176", date, shift, good, cats, sh, lk)
             raise AssertionError(f"accepted {date} {shift}")
+        except ValueError:
+            pass
+    types = [{"id": "84", "name": "Personal Leave", "available": 17.5}]
+    d = dict(build_leave_fields("84", types, "2026-12-14", "2026-12-14", "trip", ("10:00", "14:00")))
+    assert d["leaveDuration"] == "HALF_DAY" and d["leaveToTime"] == "14:00:00" and d["leaveFromDate"] == "14-12-2026"
+    assert "leaveDuration" not in dict(build_leave_fields("84", types, "2026-12-14", "2026-12-16", "trip"))
+    assert dict(build_leave_fields("84", types, "2026-12-14", "2026-12-14", "x", None, ["12-14-2026"]))
+    for args in (("1", "2026-12-14", "2026-12-14", "x"), ("84", "2026-12-16", "2026-12-14", "x"),
+                 ("84", "2026-12-12", "2026-12-14", "x"), ("84", "2026-12-14", "2026-12-14", " "),
+                 ("84", "2026-12-14", "2026-12-15", "x", ("10:00", "12:00")),
+                 ("84", "2026-12-14", "2026-12-14", "x", ("10:00", "15:00")),
+                 ("84", "2026-12-15", "2026-12-15", "x", None, ["12-14-2026"])):
+        try:
+            build_leave_fields(args[0], types, *args[1:])
+            raise AssertionError(f"accepted leave {args}")
+        except ValueError:
+            pass
+    now = datetime(2026, 12, 11, 12)
+    c = dict(build_correction_fields("2026-12-10", "forgot", None, "18:00", now))
+    assert c["update_scope"] == "out" and c["request_date"] == "10-12-2026" and c["in_time"] == ""
+    assert dict(build_correction_fields("2026-12-10", "x", "09:30", "18:00", now))["update_scope"] == "both"
+    for args in (("2026-12-12", "x", "09:30", None), ("2026-12-14", "x", "09:30", None),
+                 ("2026-12-10", "x", None, None), ("2026-12-10", "x", "18:00", "09:30"),
+                 ("2026-12-10", " ", "09:30", None), ("2026-12-10", "x", "9.30", None)):
+        try:
+            build_correction_fields(*args, now)
+            raise AssertionError(f"accepted correction {args}")
         except ValueError:
             pass
     print("selfcheck ok")

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESS Autopilot</title>
-<meta name="description" content="An MCP server that fills BreezingMinds ESS timesheets from Claude, Codex, Antigravity or OpenCode.">
+<meta name="description" content="An MCP server that fills BreezingMinds ESS timesheets, leave and attendance corrections from Claude, Codex, Antigravity or OpenCode.">
 <style>
   :root {
     --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b6861; --line: #e4e1da;
@@ -61,7 +61,7 @@
 <body>
 <main>
   <h1>ESS Autopilot</h1>
-  <p class="lede">Fill BreezingMinds ESS timesheets by asking your coding agent. It runs on your machine and signs in as you, in a browser window you control.</p>
+  <p class="lede">Fill BreezingMinds ESS timesheets, apply for leave and fix attendance by asking your coding agent. It runs on your machine and signs in as you, in a browser window you control.</p>
 
   <div class="hero">
     <p>Set it up in one step</p>
@@ -133,6 +133,9 @@ tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</butt
     <tr><td><code>submit_timesheet</code></td><td>One day’s rows for a project: category, hours, task detail. Previews by default; posts only with <code>dry_run=false</code>.</td></tr>
     <tr><td><code>list_timesheets</code></td><td>Your filed rows, newest first, 20 per page, with status and whether each can still be edited.</td></tr>
     <tr><td><code>edit_timesheet</code></td><td>Change one pending row: category, hours, task detail or shift. Previews by default; saves only with <code>dry_run=false</code>.</td></tr>
+    <tr><td><code>list_leaves</code></td><td>Leave types with the days you have available, and your pending leave requests.</td></tr>
+    <tr><td><code>apply_leave</code></td><td>Apply for full days, a date range or a half day (max 4 hours). Previews by default; applies only with <code>dry_run=false</code>.</td></tr>
+    <tr><td><code>correct_attendance</code></td><td>Ask to fix a past weekday’s in time, out time or both. Previews by default; sends only with <code>dry_run=false</code>.</td></tr>
   </table>
 
   <h2>Privacy</h2>

@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-11
+
+### Added
+- `list_leaves` tool: leave types with your available days, plus pending leave requests.
+- `apply_leave` tool: full days, date ranges, half days and Optional Holidays (dry run by default).
+- `correct_attendance` tool: request a fix to a past weekday's in or out time (dry run by default).
+
 ## [2.0.0] - 2026-12-11
 
 ### Added
@@ -27,6 +34,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `AGENT_INSTRUCTIONS.md` so a coding agent can do the setup.
 - Docs site on GitHub Pages.
 
-[Unreleased]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Chitresh-code/ess-autopilot/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/Chitresh-code/ess-autopilot/releases/tag/v1.0.0
