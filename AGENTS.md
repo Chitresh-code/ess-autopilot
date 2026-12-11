@@ -15,7 +15,7 @@ The package is `src/qpilot/`:
 - `workspace.py`: the qpilot-server client, `sign_in` (called by `login`: opens the server's Microsoft sign-in in the ESS browser, whose Microsoft cookie completes it without a prompt, then reads the completion code from the server's callback page and trades it at `POST /auth/poll` for the session token) and the four read tools, each one GET to a `/workspace/` endpoint. Graph logic lives in the server, not here.
 - `__init__.py`: `main()` and `--selfcheck`, which covers the form builders, the attendance report, home migration, the workspace client against a fake server and the tool annotations.
 
-Outside the package, `.claude-plugin/` and `.mcp.json` make the repo a Claude Code plugin, and `skills/` holds its agent skills (`/timesheet`, `/unread` and the `qpilot` rules), which other clients can copy. Check them with `claude plugin validate .`.
+Outside the package, `.claude-plugin/` with `.mcp.json`, `.codex-plugin/`, and `.antigravity-plugin/` with `mcp_config.json` make the repo a plugin for Claude Code, Codex and Antigravity, and `skills/` holds its agent skills (`/timesheet`, `/unread` and the `qpilot` rules), which other clients can copy. Check them with `claude plugin validate .`.
 
 ## Commands
 

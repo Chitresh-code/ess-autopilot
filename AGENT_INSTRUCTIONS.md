@@ -77,7 +77,7 @@ tool_timeout_sec = 330
 
 ### Antigravity
 
-Merge into `mcpServers` of `~/.gemini/antigravity/mcp_config.json`
+Merge into `mcpServers` of `~/.gemini/config/mcp_config.json`
 (also reachable from Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config):
 
 ```json
@@ -102,14 +102,14 @@ Merge into `mcp` of `~/.config/opencode/opencode.json` (create the file with
 
 After editing a JSON or TOML file, check it still parses.
 
-## 4. Add the short commands (Codex and OpenCode)
+## 4. Add the short commands (Codex, OpenCode, Antigravity)
 
 The `/timesheet` and `/unread` commands are agent skills in the repo's `skills/` folder. Copy them into the client's skills folder, without touching other skills there:
 
 ```bash
 tmp=$(mktemp -d) && git clone --depth 1 https://github.com/Chitresh-code/qpilot-local "$tmp/qpilot-local"
-mkdir -p ~/.codex/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.codex/skills/                          # Codex
-mkdir -p ~/.config/opencode/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.config/opencode/skills/    # OpenCode
+mkdir -p ~/.agents/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.agents/skills/                    # Codex and OpenCode
+mkdir -p ~/.gemini/config/skills && cp -R "$tmp/qpilot-local/skills/"* ~/.gemini/config/skills/      # Antigravity
 rm -rf "$tmp"
 ```
 

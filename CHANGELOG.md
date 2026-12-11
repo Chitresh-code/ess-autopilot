@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-11
+
+### Added
+- Codex marketplace fields (`policy`, `category`) on the plugin entry in `.claude-plugin/marketplace.json`.
+- Plugin manifests for Codex (`.codex-plugin/plugin.json`) and Antigravity (`.antigravity-plugin/plugin.json` with `mcp_config.json`), so both can install qpilot with its skills from this repo.
+
+### Fixed
+- Skill folders in the install docs: Codex and OpenCode read `~/.agents/skills`, Antigravity reads `~/.gemini/config/skills`.
+
 ## [3.4.0] - 2026-12-11
 
 ### Added

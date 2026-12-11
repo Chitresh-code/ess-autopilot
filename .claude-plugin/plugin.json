@@ -1,6 +1,6 @@
 {
   "name": "qpilot",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "description": "BreezingMinds ESS timesheets, leave and attendance, and your Quarks calendar and Teams chats. Adds /timesheet and /unread.",
   "author": { "name": "Chitresh Gyanani", "url": "https://github.com/Chitresh-code" },
   "repository": "https://github.com/Chitresh-code/qpilot-local",

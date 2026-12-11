@@ -120,7 +120,9 @@ args = ["--from", "git+https://github.com/Chitresh-code/qpilot-local", "qpilot"]
 tool_timeout_sec = 330
 ```
 
-For `/timesheet` and `/unread`, copy the repo's `skills/timesheet`, `skills/unread` and `skills/qpilot` folders into `~/.codex/skills/`.
+Or install it as a plugin, which brings the server and the `/timesheet` and `/unread` skills: run `codex plugin marketplace add Chitresh-code/qpilot-local`, then open `/plugins` in Codex, install qpilot and start a new session. Keep the timeout line above in `config.toml` either way.
+
+Without the plugin, get the skills by copying the repo's `skills/` folders into `~/.agents/skills/`.
 
 ### Antigravity
 
@@ -136,6 +138,8 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
   }
 }
 ```
+
+Or install it as a plugin with the server and skills: `agy plugin install https://github.com/Chitresh-code/qpilot-local`. Without the plugin, copy the repo's `skills/` folders into `~/.gemini/config/skills/`.
 
 ### OpenCode
 
@@ -154,7 +158,7 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
 }
 ```
 
-For `/timesheet` and `/unread`, copy the repo's `skills/` folders into `~/.config/opencode/skills/`.
+For `/timesheet` and `/unread`, copy the repo's `skills/` folders into `~/.agents/skills/` (OpenCode also reads `~/.config/opencode/skills/`). OpenCode plugins are JavaScript, so there is no qpilot plugin for it.
 
 ## Develop
 
