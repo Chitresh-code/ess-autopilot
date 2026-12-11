@@ -6,6 +6,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `AGENTS.md` with code conventions and how ESS works, and a `CLAUDE.md` that imports it.
+
 ## [2.2.0] - 2026-12-11
 
 ### Added
