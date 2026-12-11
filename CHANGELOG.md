@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-11
+
+### Added
+- `get_attendance` tool: a month's attendance, counts per status, and days needing a correction (absent, missing out punch, fewer hours than 8 or a project's shift), with suggested times for `correct_attendance`.
+
 ## [2.1.0] - 2026-12-11
 
 ### Added
@@ -34,7 +39,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `AGENT_INSTRUCTIONS.md` so a coding agent can do the setup.
 - Docs site on GitHub Pages.
 
-[Unreleased]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/Chitresh-code/ess-autopilot/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Chitresh-code/ess-autopilot/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/Chitresh-code/ess-autopilot/releases/tag/v1.0.0

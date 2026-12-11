@@ -35,6 +35,8 @@ Or set it up by hand with the steps below.
    for a half day give one date and `HH:MM` start/end (max 4 hours). Optional Holiday takes one date from ESS's list.
 8. `correct_attendance(date, reason, in_time?, out_time?, dry_run=True)` – ask to fix a past weekday's punch in/out
    (24h `HH:MM`); your manager approves it.
+9. `get_attendance(month?, project_id?, required_hours=8)` – a month's days (status, punches, hours), counts per status,
+   and the weekdays that need a correction, each with suggested times. With `project_id` it judges by that project's shift.
 
 ## Slash command
 

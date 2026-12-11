@@ -425,6 +425,82 @@ async def correct_attendance(date: str, reason: str, in_time: str | None = None,
         return res
 
 
+_STATUS = {"P": "Present", "WFH": "Work From Home", "HD": "Half Day", "L": "Leave", "A": "Absent",
+           "H": "Holiday", "WO": "Weekly Off"}
+
+
+def _hm(t: str) -> datetime:
+    return datetime.strptime(t[:5], "%H:%M")
+
+
+def attendance_report(events: list[dict], today: str, required_hours: float = 8,
+                      shift: str | None = None) -> dict:
+    """Summarise ESS /events for a month and flag weekdays that need a correction.
+    shift ("11:30 AM - 8:30 PM") sets the required hours and the latest punch in."""
+    start = end = None
+    if shift:
+        start, end = (datetime.strptime(s.strip(), "%I:%M %p") for s in shift.split("-"))
+        required_hours = (end - start).seconds / 3600
+    days, summary, fix = [], {}, []
+    for e in events:
+        date, code = e["start"], e["reason"]
+        if date > today:
+            continue  # ESS marks future days Absent
+        inn, out = e.get("in_time"), e.get("out_time")
+        worked = round((_hm(out) - _hm(inn)).seconds / 3600, 2) if inn and out else None
+        status = e["title"] if code == "L" else _STATUS.get(code, e["title"])
+        days.append({"date": date, "status": status, "in": inn and inn[:5], "out": out and out[:5],
+                     "hours": worked, **({"holiday": e["holiday"]} if e.get("holiday") else {})})
+        summary[status] = summary.get(status, 0) + 1
+        if code in ("H", "WO") or (code in ("L", "WFH") and e.get("durations") == 1):
+            continue
+        need = required_hours / 2 if code == "HD" or e.get("durations") == 0.5 else required_hours
+        why = []
+        if code == "A":
+            why.append("absent with no punches")
+        elif inn and not out:
+            if date == today:
+                continue  # still at work
+            why.append("missing out punch")
+        elif worked is not None and worked < need:
+            why.append(f"worked {worked}h of {need:g}h")
+        if inn and start and _hm(inn) > start:
+            why.append(f"punched in {inn[:5]}, after shift start {start:%H:%M}")
+        if why:
+            sug_in = f"{start:%H:%M}" if start else (inn[:5] if inn else "09:30")
+            sug_out = f"{end:%H:%M}" if end else (_hm(sug_in) + timedelta(hours=need)).strftime("%H:%M")
+            fix.append({"date": date, "status": status, "in": inn and inn[:5], "out": out and out[:5],
+                        "reasons": why, "suggested": {"in_time": sug_in, "out_time": sug_out}})
+    return {"required_hours": required_hours, "summary": summary, "needs_correction": fix, "days": days}
+
+
+@mcp.tool()
+async def get_attendance(month: str | None = None, project_id: str | None = None,
+                         required_hours: float = 8) -> dict:
+    """Your attendance for a month (YYYY-MM, default this month): each day's status and punches,
+    counts per status, and weekdays needing a correction (absent, missing out punch, too few hours).
+
+    project_id: judge days by that project's shift (its length, and punching in late) instead of
+    required_hours. Suggested times can go straight into correct_attendance.
+    """
+    first = datetime.strptime(month, "%Y-%m") if month else datetime.now().replace(day=1)
+    nxt = (first + timedelta(days=32)).replace(day=1)
+    async with _lock:
+        await _session()
+        await _page.goto(f"{BASE}/my-attendance")
+        shift = None
+        if project_id:
+            shifts = (await _project_info(str(project_id)))["shifts"]
+            if not shifts:
+                raise ValueError(f"project {project_id} has no shift; pass required_hours instead")
+            shift = shifts[0]
+        events = await _page.evaluate("u => fetch(u, {headers: {Accept: 'application/json'}}).then(r => r.json())",
+                                      f"{BASE}/events?start={first:%Y-%m-%d}&end={nxt:%Y-%m-%d}")
+    events = [e for e in events if e["start"] < f"{nxt:%Y-%m-%d}"]
+    return {"month": f"{first:%Y-%m}", "shift": shift,
+            **attendance_report(events, datetime.now().strftime("%Y-%m-%d"), required_hours, shift)}
+
+
 def _selfcheck():
     cats = {"294": "Coding", "299": "Bug Fixing"}
     sh, lk = ["11:30 AM - 8:30 PM"], ["2026-12-10"]
@@ -476,6 +552,18 @@ def _selfcheck():
             raise AssertionError(f"accepted correction {args}")
         except ValueError:
             pass
+    ev = lambda d, r, i=None, o=None, du=0, t="x": {"start": d, "reason": r, "in_time": i, "out_time": o,
+                                                    "durations": du, "title": t, "holiday": None}
+    evs = [ev("2026-12-01", "P", "09:56:43", "16:37:54"), ev("2026-12-02", "P", "09:30:00", "18:00:00"),
+           ev("2026-12-03", "L", du=1, t="Casual/Sick Leave"), ev("2026-12-04", "A"), ev("2026-12-05", "WO"),
+           ev("2026-12-08", "P", "10:00:00"), ev("2026-12-09", "P", "10:00:00"), ev("2026-12-14", "A")]
+    r = attendance_report(evs, "2026-12-09")
+    assert [f["date"] for f in r["needs_correction"]] == ["2026-12-01", "2026-12-04", "2026-12-08"]
+    assert r["needs_correction"][0]["suggested"] == {"in_time": "09:56", "out_time": "17:56"}
+    assert r["summary"] == {"Present": 4, "Casual/Sick Leave": 1, "Absent": 1, "Weekly Off": 1}
+    r = attendance_report(evs[:2], "2026-12-09", shift="11:30 AM - 8:30 PM")
+    assert r["required_hours"] == 9 and len(r["needs_correction"]) == 2
+    assert r["needs_correction"][1]["suggested"] == {"in_time": "11:30", "out_time": "20:30"}
     print("selfcheck ok")
 
 
