@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-11
+
+### Changed
+- The workspace tools connect to the team's hosted qpilot-server by default, so no `QPILOT_SERVER_URL` is needed. Set it to use another server, or to an empty string to turn the workspace tools off.
+
 ## [3.2.0] - 2026-12-11
 
 ### Changed

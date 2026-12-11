@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository. User-facing install steps
 
 ## Overview
 
-A stdio MCP server that automates BreezingMinds ESS (`ess.breezingminds.com`): timesheets, leave and attendance. It also reads the Quarks Microsoft 365 workspace through qpilot-server when `QPILOT_SERVER_URL` is set. It runs on the user's machine because ESS signs in through IAM SSO and the server drives the user's own browser session.
+A stdio MCP server that automates BreezingMinds ESS (`ess.breezingminds.com`): timesheets, leave and attendance. It also reads the Quarks Microsoft 365 workspace through qpilot-server, the hosted one by default or the one `QPILOT_SERVER_URL` names. It runs on the user's machine because ESS signs in through IAM SSO and the server drives the user's own browser session.
 
 The package is `src/qpilot/`:
 

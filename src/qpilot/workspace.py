@@ -13,7 +13,8 @@ from playwright.async_api import Error as PlaywrightError
 from qpilot import session as s
 from qpilot.server import READ, mcp
 
-SERVER_URL = os.environ.get("QPILOT_SERVER_URL", "").rstrip("/")
+# The pilot is invite only, so everyone uses the team's hosted server; the variable points at another one, or turns the workspace off when empty.
+SERVER_URL = os.environ.get("QPILOT_SERVER_URL", "https://qpilot-server.fastapicloud.dev").rstrip("/")
 TOKEN = s.PROFILE.parent / "server_session"
 TIMEOUT_S = 90  # a meeting recap fetches the transcript and chat from Graph in one request
 SIGN_IN_WAIT_S = 60
@@ -36,7 +37,7 @@ def _save(token: str) -> None:
 
 async def _call(method: str, path: str, params: dict | None = None, auth: bool = True, body: dict | None = None) -> tuple[int, dict]:
     if not SERVER_URL:
-        raise ServerError("The workspace is not set up: QPILOT_SERVER_URL is not set in the MCP config.")
+        raise ServerError("The workspace is not set up: QPILOT_SERVER_URL is empty in the MCP config.")
     headers = {}
     if auth:
         token = TOKEN.read_text().strip() if TOKEN.exists() else ""
