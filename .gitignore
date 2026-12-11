@@ -2,4 +2,4 @@
 __pycache__/
 *.pyc
 cookies.json
-.ess-timesheet/
+.ess-autopilot/

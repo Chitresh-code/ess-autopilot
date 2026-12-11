@@ -1,22 +1,22 @@
-# ESS timesheet MCP
+# ESS Autopilot
 
 MCP server that fills BreezingMinds ESS (`ess.breezingminds.com`) timesheets through a saved Playwright browser profile.
 Each person runs it on their own machine, signed in as themselves.
 
-ESS has no token API: it uses a session cookie + CSRF token. The profile (`~/.ess-timesheet/profile`,
+ESS has no token API: it uses a session cookie + CSRF token. The profile (`~/.ess-autopilot/profile`,
 override with `ESS_PROFILE_DIR`) stays signed in to IAM, so expired ESS sessions renew silently.
 Because Chromium drops session-only cookies on close, breezingminds cookies are also kept in
-`~/.ess-timesheet/cookies.json` (mode 0600). Treat that file like a password; delete it to log out.
+`~/.ess-autopilot/cookies.json` (mode 0600). Treat that file like a password; delete it to log out.
 Nothing leaves your machine except requests to ESS.
 
-Docs: https://chitresh-code.github.io/ess-timesheet-mcp/
+Docs: https://chitresh-code.github.io/ess-autopilot/
 
 ## Quick setup with your coding agent
 
 Paste this into Claude Code, Codex, Antigravity or OpenCode:
 
 ```text
-Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/ess-timesheet-mcp/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the ess-timesheet MCP server for me.
+Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/ess-autopilot/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the ess-autopilot MCP server for me.
 ```
 
 Or set it up by hand with the steps below.
@@ -31,7 +31,7 @@ Or set it up by hand with the steps below.
 ## Slash command
 
 The server also exposes a `login` prompt, which clients that support MCP prompts show as a slash command.
-In Claude Code it is `/mcp__ess-timesheet__login`; in other clients, type `/` and look for `login` under ess-timesheet,
+In Claude Code it is `/mcp__ess-autopilot__login`; in other clients, type `/` and look for `login` under ess-autopilot,
 or just ask "log in to ESS".
 
 ## Install (once)
@@ -39,7 +39,7 @@ or just ask "log in to ESS".
 Needs [uv](https://docs.astral.sh/uv/) (`brew install uv`). Then download the browser Playwright drives:
 
 ```bash
-uvx --from git+https://github.com/Chitresh-code/ess-timesheet-mcp playwright install chromium
+uvx --from git+https://github.com/Chitresh-code/ess-autopilot playwright install chromium
 ```
 
 The first `login` call opens a browser window for you to sign in; after that it is silent.
@@ -47,12 +47,12 @@ The first login can take a few minutes, so Codex's config below raises its tool 
 
 ## Add to your client
 
-All clients run the same command: `uvx --from git+https://github.com/Chitresh-code/ess-timesheet-mcp ess-timesheet-mcp`.
+All clients run the same command: `uvx --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot`.
 
 ### Claude Code
 
 ```bash
-claude mcp add --scope user ess-timesheet -- uvx --from git+https://github.com/Chitresh-code/ess-timesheet-mcp ess-timesheet-mcp
+claude mcp add --scope user ess-autopilot -- uvx --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot
 ```
 
 ### Claude Desktop
@@ -62,9 +62,9 @@ claude mcp add --scope user ess-timesheet -- uvx --from git+https://github.com/C
 ```json
 {
   "mcpServers": {
-    "ess-timesheet": {
+    "ess-autopilot": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+      "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
     }
   }
 }
@@ -75,9 +75,9 @@ claude mcp add --scope user ess-timesheet -- uvx --from git+https://github.com/C
 `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.ess-timesheet]
+[mcp_servers.ess-autopilot]
 command = "uvx"
-args = ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+args = ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
 tool_timeout_sec = 330
 ```
 
@@ -88,9 +88,9 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
 ```json
 {
   "mcpServers": {
-    "ess-timesheet": {
+    "ess-autopilot": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+      "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
     }
   }
 }
@@ -104,9 +104,9 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "ess-timesheet": {
+    "ess-autopilot": {
       "type": "local",
-      "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"],
+      "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"],
       "enabled": true
     }
   }
@@ -117,10 +117,13 @@ Agent panel → `...` → MCP Servers → Manage MCP Servers → View raw config
 
 ```bash
 uv sync && uv run playwright install chromium
-uv run ess-timesheet-mcp --selfcheck
+uv run ess-autopilot --selfcheck
 ```
 
-Update to the latest version: `uvx --refresh --from git+https://github.com/Chitresh-code/ess-timesheet-mcp ess-timesheet-mcp --selfcheck`, then restart your client (uvx caches the git build).
+Update to the latest version: `uvx --refresh --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot --selfcheck`, then restart your client (uvx caches the git build).
+
+Coming from `ess-timesheet-mcp`? Remove the old server (`claude mcp remove ess-timesheet`, or delete its entry in your client's config) and add `ess-autopilot` as shown above.
+Your sign-in carries over: `~/.ess-timesheet/` is moved to `~/.ess-autopilot/` on first start.
 
 ## License
 

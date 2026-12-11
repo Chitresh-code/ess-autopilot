@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Renamed the project from `ess-timesheet-mcp` to `ess-autopilot`: the repo, the package, the command and the MCP server name (`ess-autopilot`) all changed. Re-add the server under the new name.
+- Browser data moved from `~/.ess-timesheet/` to `~/.ess-autopilot/`. The old folder is moved on first start, so you stay signed in.
+
 ## [0.1.0] - 2026-12-11
 
 ### Added
@@ -17,5 +21,5 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `AGENT_INSTRUCTIONS.md` so a coding agent can do the setup.
 - Docs site on GitHub Pages.
 
-[Unreleased]: https://github.com/Chitresh-code/ess-timesheet-mcp/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Chitresh-code/ess-timesheet-mcp/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Chitresh-code/ess-autopilot/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Chitresh-code/ess-autopilot/releases/tag/v0.1.0

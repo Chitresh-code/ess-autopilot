@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ESS timesheet MCP</title>
+<title>ESS Autopilot</title>
 <meta name="description" content="An MCP server that fills BreezingMinds ESS timesheets from Claude, Codex, Antigravity or OpenCode.">
 <style>
   :root {
@@ -60,25 +60,25 @@
 </head>
 <body>
 <main>
-  <h1>ESS timesheet MCP</h1>
+  <h1>ESS Autopilot</h1>
   <p class="lede">Fill BreezingMinds ESS timesheets by asking your coding agent. It runs on your machine and signs in as you, in a browser window you control.</p>
 
   <div class="hero">
     <p>Set it up in one step</p>
     <p class="hint">Paste this into Claude Code, Codex, Antigravity or OpenCode:</p>
-    <div class="block"><pre class="wrap"><code id="agent-prompt">Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/ess-timesheet-mcp/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the ess-timesheet MCP server for me.</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="block"><pre class="wrap"><code id="agent-prompt">Follow the instructions in https://raw.githubusercontent.com/Chitresh-code/ess-autopilot/refs/heads/main/AGENT_INSTRUCTIONS.md to set up the ess-autopilot MCP server for me.</code></pre><button class="copy" type="button">Copy</button></div>
   </div>
 
   <h2>Then sign in once</h2>
   <ol>
     <li>Restart your client so it loads the server.</li>
-    <li>Run the <code>login</code> slash command (Claude Code: <code>/mcp__ess-timesheet__login</code>) or ask <em>“log in to ESS”</em>. Sign in in the browser window that opens. Later logins are silent.</li>
+    <li>Run the <code>login</code> slash command (Claude Code: <code>/mcp__ess-autopilot__login</code>) or ask <em>“log in to ESS”</em>. Sign in in the browser window that opens. Later logins are silent.</li>
     <li>Ask for your timesheet, for example <em>“fill today’s timesheet for UKG - Agentic AI: 7h coding on the admin UI, 2h bug fixing”</em>. It previews the entry first and only posts once you confirm.</li>
   </ol>
 
   <h2>Set it up by hand</h2>
   <p>Needs <a href="https://docs.astral.sh/uv/">uv</a>. Install the browser it drives:</p>
-  <div class="block"><pre><code>uvx --from git+https://github.com/Chitresh-code/ess-timesheet-mcp playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div>
+  <div class="block"><pre><code>uvx --from git+https://github.com/Chitresh-code/ess-autopilot playwright install chromium</code></pre><button class="copy" type="button">Copy</button></div>
   <p>Then add the server to your client:</p>
 
   <div class="tabs" role="tablist" aria-label="Client">
@@ -90,38 +90,38 @@
   </div>
 
   <section class="panel" role="tabpanel" id="p-claude-code" aria-labelledby="t-claude-code">
-    <div class="block"><pre><code>claude mcp add --scope user ess-timesheet -- uvx --from git+https://github.com/Chitresh-code/ess-timesheet-mcp ess-timesheet-mcp</code></pre><button class="copy" type="button">Copy</button></div>
+    <div class="block"><pre><code>claude mcp add --scope user ess-autopilot -- uvx --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot</code></pre><button class="copy" type="button">Copy</button></div>
   </section>
 
   <section class="panel" role="tabpanel" id="p-claude-desktop" aria-labelledby="t-claude-desktop" hidden>
     <p class="muted">Settings → Developer → Edit Config, add under <code>mcpServers</code>:</p>
-    <div class="block"><pre><code>"ess-timesheet": {
+    <div class="block"><pre><code>"ess-autopilot": {
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+  "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
 }</code></pre><button class="copy" type="button">Copy</button></div>
   </section>
 
   <section class="panel" role="tabpanel" id="p-codex" aria-labelledby="t-codex" hidden>
     <p class="muted">Append to <code>~/.codex/config.toml</code>. The timeout covers the first interactive login.</p>
-    <div class="block"><pre><code>[mcp_servers.ess-timesheet]
+    <div class="block"><pre><code>[mcp_servers.ess-autopilot]
 command = "uvx"
-args = ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+args = ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
 tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</button></div>
   </section>
 
   <section class="panel" role="tabpanel" id="p-antigravity" aria-labelledby="t-antigravity" hidden>
     <p class="muted">Agent panel → <code>...</code> → MCP Servers → Manage MCP Servers → View raw config, add under <code>mcpServers</code>:</p>
-    <div class="block"><pre><code>"ess-timesheet": {
+    <div class="block"><pre><code>"ess-autopilot": {
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+  "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
 }</code></pre><button class="copy" type="button">Copy</button></div>
   </section>
 
   <section class="panel" role="tabpanel" id="p-opencode" aria-labelledby="t-opencode" hidden>
     <p class="muted">Add under <code>mcp</code> in <code>~/.config/opencode/opencode.json</code>:</p>
-    <div class="block"><pre><code>"ess-timesheet": {
+    <div class="block"><pre><code>"ess-autopilot": {
   "type": "local",
-  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"],
+  "command": ["uvx", "--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"],
   "enabled": true
 }</code></pre><button class="copy" type="button">Copy</button></div>
   </section>
@@ -136,15 +136,15 @@ tool_timeout_sec = 330</code></pre><button class="copy" type="button">Copy</butt
   <h2>Privacy</h2>
   <ul>
     <li>Your password is never seen or stored by the server or the agent; you type it into the real sign-in page.</li>
-    <li>The browser profile and session cookies stay in <code>~/.ess-timesheet/</code> on your machine. Delete that folder to sign out.</li>
+    <li>The browser profile and session cookies stay in <code>~/.ess-autopilot/</code> on your machine. Delete that folder to sign out.</li>
     <li>The only network traffic is to ESS and its sign-in service.</li>
   </ul>
 
   <h2>Update</h2>
-  <div class="block"><pre><code>uvx --refresh --from git+https://github.com/Chitresh-code/ess-timesheet-mcp ess-timesheet-mcp --selfcheck</code></pre><button class="copy" type="button">Copy</button></div>
+  <div class="block"><pre><code>uvx --refresh --from git+https://github.com/Chitresh-code/ess-autopilot ess-autopilot --selfcheck</code></pre><button class="copy" type="button">Copy</button></div>
   <p class="muted">Then restart your client.</p>
 
-  <footer>Source and issues: <a href="https://github.com/Chitresh-code/ess-timesheet-mcp">github.com/Chitresh-code/ess-timesheet-mcp</a>. Not an official BreezingMinds product.</footer>
+  <footer>Source and issues: <a href="https://github.com/Chitresh-code/ess-autopilot">github.com/Chitresh-code/ess-autopilot</a>. Not an official BreezingMinds product.</footer>
 </main>
 <script>
   document.querySelectorAll(".copy").forEach(btn => btn.addEventListener("click", async () => {

@@ -1,7 +1,7 @@
 [project]
-name = "ess-timesheet-mcp"
+name = "ess-autopilot"
 version = "0.1.0"
-description = "MCP server that fills BreezingMinds ESS timesheets"
+description = "MCP server that automates BreezingMinds ESS: timesheets now, more ESS tasks to come"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -10,12 +10,12 @@ requires-python = ">=3.12,<3.14"
 dependencies = ["mcp>=2", "playwright>=1.50"]
 
 [project.urls]
-Homepage = "https://chitresh-code.github.io/ess-timesheet-mcp/"
-Repository = "https://github.com/Chitresh-code/ess-timesheet-mcp"
-Changelog = "https://github.com/Chitresh-code/ess-timesheet-mcp/blob/main/CHANGELOG.md"
+Homepage = "https://chitresh-code.github.io/ess-autopilot/"
+Repository = "https://github.com/Chitresh-code/ess-autopilot"
+Changelog = "https://github.com/Chitresh-code/ess-autopilot/blob/main/CHANGELOG.md"
 
 [project.scripts]
-ess-timesheet-mcp = "ess_mcp:main"
+ess-autopilot = "ess_mcp:main"
 
 [build-system]
 requires = ["hatchling"]

@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "ess-timesheet": {
+    "ess-autopilot": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Chitresh-code/ess-timesheet-mcp", "ess-timesheet-mcp"]
+      "args": ["--from", "git+https://github.com/Chitresh-code/ess-autopilot", "ess-autopilot"]
     }
   }
 }

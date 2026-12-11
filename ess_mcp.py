@@ -1,4 +1,4 @@
-"""MCP server for BreezingMinds ESS timesheets.
+"""ess-autopilot: MCP server that automates BreezingMinds ESS (timesheets for now).
 
 ESS has no token API: it uses a Laravel session cookie + CSRF token. A Playwright
 browser profile saved on disk stays signed in to IAM, so ESS sessions renew silently.
@@ -15,11 +15,14 @@ from mcp.server.mcpserver import MCPServer
 from playwright.async_api import Error as PlaywrightError, async_playwright
 
 BASE = "https://ess.breezingminds.com"
-PROFILE = Path(os.environ.get("ESS_PROFILE_DIR", Path.home() / ".ess-timesheet" / "profile"))
+_OLD_HOME, _HOME = Path.home() / ".ess-timesheet", Path.home() / ".ess-autopilot"
+if _OLD_HOME.is_dir() and not _HOME.exists():
+    _OLD_HOME.rename(_HOME)  # keep sign-ins from before the rename to ess-autopilot
+PROFILE = Path(os.environ.get("ESS_PROFILE_DIR", _HOME / "profile"))
 COOKIES = PROFILE.parent / "cookies.json"
 LOGIN_TIMEOUT_S = 300
 
-mcp = MCPServer("ess-timesheet")
+mcp = MCPServer("ess-autopilot")
 _pw = _ctx = _page = None
 _headless = None
 _lock = asyncio.Lock()
@@ -80,10 +83,10 @@ async def _timesheet_page() -> None:
         await _page.goto(f"{BASE}/timesheet/add")
 
 
-# Clients show MCP prompts as slash commands (Claude Code: /mcp__ess-timesheet__login).
+# Clients show MCP prompts as slash commands (Claude Code: /mcp__ess-autopilot__login).
 @mcp.prompt(name="login", description="Sign in to ESS (opens a browser window if needed)")
 def login_prompt() -> str:
-    return "Call the ess-timesheet `login` tool now and tell me whether I'm signed in."
+    return "Call the ess-autopilot `login` tool now and tell me whether I'm signed in."
 
 
 @mcp.tool()
