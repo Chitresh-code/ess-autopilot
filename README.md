@@ -16,6 +16,12 @@ Nothing leaves your machine except requests to ESS.
 3. `submit_timesheet(project_id, date, entries, shift="", dry_run=True)` – `date` is `YYYY-MM-DD`;
    `entries` is `[{"category_id": "294", "hours": 8, "task_detail": "..."}]`. Set `dry_run=false` to actually post.
 
+## Slash command
+
+The server also exposes a `login` prompt, which clients that support MCP prompts show as a slash command.
+In Claude Code it is `/mcp__ess-timesheet__login`; in other clients, type `/` and look for `login` under ess-timesheet,
+or just ask "log in to ESS".
+
 ## Install (once)
 
 Needs [uv](https://docs.astral.sh/uv/) (`brew install uv`). Then download the browser Playwright drives:

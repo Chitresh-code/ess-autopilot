@@ -80,6 +80,12 @@ async def _timesheet_page() -> None:
         await _page.goto(f"{BASE}/timesheet/add")
 
 
+# Clients show MCP prompts as slash commands (Claude Code: /mcp__ess-timesheet__login).
+@mcp.prompt(name="login", description="Sign in to ESS (opens a browser window if needed)")
+def login_prompt() -> str:
+    return "Call the ess-timesheet `login` tool now and tell me whether I'm signed in."
+
+
 @mcp.tool()
 async def login() -> dict:
     """Log in to ESS. Reuses the saved browser profile silently; if IAM needs a login,
