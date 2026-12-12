@@ -1,4 +1,4 @@
-"""Quarks workspace tools (Microsoft 365 calendar, Teams meetings and chats), read through qpilot-server.
+"""Quarks workspace tools (Microsoft 365 calendar, Teams meetings, chats and mail), through qpilot-server.
 
 The server holds the Microsoft tokens; this machine only keeps an opaque qpilot session token, which
 works only against qpilot-server and can be revoked there. Each tool is one call to a server endpoint.
@@ -8,10 +8,13 @@ from datetime import datetime
 from urllib.parse import quote
 
 import httpx
+from mcp.server.mcpserver import Context
+from mcp.shared.exceptions import NoBackChannelError
 from playwright.async_api import Error as PlaywrightError
+from pydantic import BaseModel, Field
 
 from qpilot import session as s
-from qpilot.server import READ, mcp
+from qpilot.server import READ, SEND, WRITE, mcp
 
 # The pilot is invite only, so everyone uses the team's hosted server; the variable points at another one, or turns the workspace off when empty.
 SERVER_URL = os.environ.get("QPILOT_SERVER_URL", "https://qpilot-server.fastapicloud.dev").rstrip("/")
@@ -129,3 +132,72 @@ async def read_chat(chat_id: str, since: str | None = None) -> dict:
     """Messages in one Teams chat (an id from `catch_up`) since `since` (ISO date or time; default the
     last 24 hours), oldest first."""
     return await _guarded(f"/workspace/chats/{quote(chat_id, safe='')}/messages", since=since)
+
+
+async def _draft(body: dict) -> dict:
+    try:
+        data = (await _call("POST", "/workspace/drafts", body=body))[1]
+    except NotSignedIn:
+        return {"signed_in": False, "next": "Call `login` to sign in; it covers ESS and the workspace."}
+    except ServerError as e:
+        return {"error": str(e)}
+    data["next"] = "Show this preview to the user word for word. Call send_draft only after they say to send it."
+    return data
+
+
+@mcp.tool(annotations=WRITE)
+async def prepare_message(text: str, chat_id: str | None = None, to: str | None = None) -> dict:
+    """Prepares a Teams message without sending it. Give `chat_id` (from `catch_up` or `read_chat`)
+    to reply in that chat, or `to` (an email address) to message one person directly. Returns a
+    draft id and a preview; nothing is sent until `send_draft`."""
+    return await _draft({"kind": "chat", "chat_id": chat_id, "to_person": to, "text": text})
+
+
+@mcp.tool(annotations=WRITE)
+async def prepare_email(to: list[str], subject: str, body: str, cc: list[str] | None = None) -> dict:
+    """Prepares a plain-text email from the user without sending it. Returns a draft id and a
+    preview; nothing is sent until `send_draft`."""
+    return await _draft({"kind": "mail", "to": to, "cc": cc or [], "subject": subject, "body": body})
+
+
+class Confirm(BaseModel):
+    send: bool = Field(description="Send it now")
+
+
+def _summary(preview: dict) -> str:
+    if preview.get("kind") == "mail":
+        return f"Send the email \"{preview['subject']}\" to {', '.join(preview['to'])}?"
+    return f"Send this Teams message to {preview['to']}?\n\n{preview['text'][:300]}"
+
+
+@mcp.tool(annotations=SEND)
+async def send_draft(draft_id: str, preview: dict, ctx: Context) -> dict:
+    """Sends a draft from `prepare_message` or `prepare_email`, exactly as it was previewed. Only
+    call this after the user has read the preview and said to send it. `preview` is the preview
+    returned with the draft, used to word the confirmation the user is asked."""
+    caps = ctx.request_context.session.client_capabilities
+    # The user's own click is the confirmation where the client can ask. Elsewhere the client's tool
+    # approval prompt for this destructive tool is the check, so the model cannot send on its own.
+    if caps is not None and caps.elicitation is not None:
+        try:
+            answer = await ctx.elicit(_summary(preview), Confirm)
+        except NoBackChannelError:
+            # shortcut: the 2026-07-28 protocol asks through an input-required result instead; support it once a client speaks it.
+            return {"sent": False, "error": "This client cannot show the send confirmation, so nothing was sent."}
+        if answer.action != "accept" or not answer.data.send:
+            return {"sent": False, "note": "The user did not confirm. The draft is kept for ten minutes."}
+    try:
+        return (await _call("POST", f"/workspace/drafts/{quote(draft_id, safe='')}/send"))[1]
+    except NotSignedIn:
+        return {"signed_in": False, "next": "Call `login`, then prepare the draft again."}
+    except ServerError as e:
+        return {"sent": False, "error": str(e)}
+
+
+@mcp.tool(annotations=WRITE)
+async def discard_draft(draft_id: str) -> dict:
+    """Throws away a prepared draft without sending it."""
+    try:
+        return (await _call("DELETE", f"/workspace/drafts/{quote(draft_id, safe='')}"))[1]
+    except (NotSignedIn, ServerError) as e:
+        return {"deleted": False, "error": str(e) or "not signed in"}

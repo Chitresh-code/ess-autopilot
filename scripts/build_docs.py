@@ -204,7 +204,7 @@ page("sign-in.html","Get started","Sign in","One sign-in with your Quarks accoun
 {h2("sees","What QPilot can see")}
 <ul>
 <li><strong>ESS:</strong> your timesheets, leave and attendance, the same as you see when you open ESS.</li>
-<li><strong>Microsoft 365:</strong> your calendar, your Teams chats and the transcripts of meetings you organised. It only reads these; it cannot send a message or reply.</li>
+<li><strong>Microsoft 365:</strong> your calendar, your Teams chats and the transcripts of meetings you organised. It reads these when you ask, and sends a Teams message or email only after you say yes.</li>
 <li><strong>Your password:</strong> never. You type it on the Microsoft page, not into QPilot or your assistant.</li>
 </ul>
 {note('Want the details? <a href="privacy.html">Privacy and security</a> lists what is stored and where.')}''',
@@ -317,13 +317,19 @@ page("teams.html","Guides","Teams and meetings","Catch up on unread chats, see y
 {h2("recap","Recap a meeting")}
 {say("Recap this morning's sprint planning")}
 <p>QPilot reads who attended, the meeting chat and the transcript, and sums up what was said and decided.</p>
+{h2("send","Send a message or email")}
+{say("Reply to Priya on Teams: I'll send the deck by 4")}
+{say("Email anil@quarks.com about tomorrow's demo moving to 3 pm")}
+<p>QPilot writes the message and shows you exactly what will go out and to whom. Read it, ask for changes if you like, then say to send it. Many apps also show a Send button to confirm. If you change your mind, say so and nothing is sent.</p>
+{APPROVE}
 {h2("limits","Good to know")}
 <ul>
-<li>QPilot only reads. It never sends a message, replies or accepts a meeting.</li>
+<li>QPilot can reply in a chat you already have, start a chat with one person, or send a plain email. It cannot add attachments, forward or reply to an email, message a group chat it is not already in, or accept a meeting.</li>
+<li>A message you have not sent is kept for ten minutes, then thrown away.</li>
 <li>Recaps work for meetings from the last 30 days. Microsoft only shares the transcript and meeting chat with the person who organised the meeting.</li>
 <li>A transcript exists only if someone turned on transcription in the meeting.</li>
 </ul>''',
- toc=[("unread","Unread chats"),("agenda","Your agenda"),("recap","Recap a meeting"),("limits","Good to know")])
+ toc=[("unread","Unread chats"),("agenda","Your agenda"),("recap","Recap a meeting"),("send","Send a message"),("limits","Good to know")])
 
 # ---------- Reference ----------
 groups = [
@@ -344,10 +350,14 @@ groups = [
   ("See your agenda","agenda","Lists your meetings for the days you ask about.",False),
   ("Recap a meeting","meeting_recap","Reads attendees, meeting chat and transcript for a summary.",False),
   ("Catch up","catch_up","Shows unread messages in your Teams chats.",False),
-  ("Read a chat","read_chat","Opens one chat so you can see the full thread.",False)]),
+  ("Read a chat","read_chat","Opens one chat so you can see the full thread.",False),
+  ("Write a Teams message","prepare_message","Writes a reply in a chat, or a new message to one person, and shows it to you.",False),
+  ("Write an email","prepare_email","Writes a plain email and shows it to you.",False),
+  ("Send it","send_draft","Sends the message or email you approved, exactly as shown.",True),
+  ("Throw it away","discard_draft","Drops a message or email you decided not to send.",False)]),
 ]
 def badge(w): return '<span class="badge asks">Asks first</span>' if w else '<span class="badge read">Read only</span>'
-ref = f'''{note('<strong>Asks first</strong> means QPilot shows you exactly what it will send and waits for your yes. <strong>Read only</strong> actions never change anything in ESS or Teams.')}
+ref = f'''{note('<strong>Asks first</strong> means QPilot shows you exactly what it will send and waits for your yes. <strong>Read only</strong> actions never change anything in ESS or Teams. Writing a message only shows it to you; nothing goes out until you approve sending it.')}
 {h2("commands","Commands")}
 <p>Shortcuts for the two things people do most, in apps that support them. You can always ask in your own words instead.</p>
 <div class="table">
@@ -392,11 +402,11 @@ page("privacy.html","Help","Privacy and security","What QPilot keeps, where it k
 <ul><li>A browser profile that keeps you signed in to ESS.</li><li>Your ESS session cookies.</li><li>A session key for the QPilot server.</li></ul>
 <p>Delete that folder to sign out everywhere.</p>
 {h2("server","On the QPilot server")}
-<p>To read your calendar and Teams, the QPilot server run by Quarks keeps your Microsoft sign-in tokens, encrypted. It reads your calendar, chats and transcripts only when you ask, and does not store them. It has no access to ESS.</p>
+<p>To read your calendar and Teams, the QPilot server run by Quarks keeps your Microsoft sign-in tokens, encrypted. It reads your calendar, chats and transcripts only when you ask, and does not store them. A message or email you ask QPilot to write is kept there, encrypted, until it is sent or for ten minutes at most. It has no access to ESS.</p>
 {h2("assistant","Your AI assistant")}
 <p>What QPilot finds, such as a timesheet or a chat summary, goes into your conversation, and from there to your assistant's provider, like anything else you type in the chat.</p>
 {h2("writes","Nothing goes out without you")}
-<p>Every timesheet, edit, leave request and attendance correction is shown to you first and only sent after you say yes. QPilot cannot send Teams messages or email at all.</p>''',
+<p>Every timesheet, edit, leave request, attendance correction, Teams message and email is shown to you first and only sent after you say yes.</p>''',
  toc=[("password","Your password"),("computer","On your computer"),("server","On the QPilot server"),("assistant","Your AI assistant"),("writes","Nothing goes out without you")])
 # ---------- FAQ ----------
 page("faq.html","Help","Questions","Short answers to what people ask before and after they install QPilot.",
@@ -408,7 +418,7 @@ page("faq.html","Help","Questions","Short answers to what people ask before and 
 {h2("cost","Does it cost anything?")}
 <p>QPilot is free. You need your own AI app, which may have its own plan.</p>
 {h2("send","Can QPilot send anything without asking me?")}
-<p>No. Every timesheet, leave request and attendance correction is shown to you first and only sent after you say yes. QPilot cannot send Teams messages or email at all.</p>
+<p>No. Every timesheet, leave request, attendance correction, Teams message and email is shown to you first and only sent after you say yes.</p>
 {h2("approve","Can it approve timesheets or leave for my team?")}
 <p>No. QPilot only works on your own timesheets, leave and attendance.</p>
 {h2("two-apps","Can I use QPilot in two apps at once?")}
@@ -422,7 +432,10 @@ page("faq.html","Help","Questions","Short answers to what people ask before and 
 # ---------- What's new ----------
 page("whats-new.html","Help","What's new","The changes you will notice, newest first. Restart your app to get them.",
  "Recent QPilot changes.",
- f'''{h2("v3-6","December 2026: version 3.6")}
+ f'''{h2("v3-7","December 2026: version 3.7")}
+<ul><li>Send Teams messages and email by asking. QPilot shows you exactly what will go out and sends it only after you say yes. See <a href="teams.html#send">Teams and meetings</a>.</li>
+<li>Sign in again once to allow sending. Ask your assistant to log in to QPilot; it usually finishes without a prompt.</li></ul>
+{h2("v3-6","December 2026: version 3.6")}
 <ul><li>New docs site, the one you are reading.</li>
 <li>QPilot has a name and an icon: a green hexagon in the Quarks colours.</li>
 <li>Claude Desktop extension: download one file, open it, done. It updates itself when you restart Claude.</li>
@@ -434,5 +447,5 @@ page("whats-new.html","Help","What's new","The changes you will notice, newest f
 <li>Catch up on Teams with <code>/unread</code>.</li>
 <li>Works in Codex and Antigravity.</li></ul>
 <p>The full list of changes is in the <a href="{REPO}/blob/main/CHANGELOG.md">release notes</a>.</p>''',
- toc=[("v3-6","Version 3.6"),("v3-5","Version 3.5"),("v3-4","Version 3.4")])
+ toc=[("v3-7","Version 3.7"),("v3-6","Version 3.6"),("v3-5","Version 3.5"),("v3-4","Version 3.4")])
 print("ok")

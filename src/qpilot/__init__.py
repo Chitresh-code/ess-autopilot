@@ -155,7 +155,7 @@ def _selfcheck():
     res = asyncio.run(mcp.read_resource(FORM_URI))
     assert res[0].mime_type == "text/html;profile=mcp-app" and "submit_timesheet" in res[0].content
     tools = {t.name: t.annotations for t in mcp._tool_manager.list_tools()}
-    assert len(tools) == 14 and all(tools.values()), tools
+    assert len(tools) == 18 and all(tools.values()), tools
     assert mcp._tool_manager.get_tool("plan_timesheet").meta == {"ui": {"resourceUri": FORM_URI}}
     assert tools["list_leaves"].read_only_hint and tools["edit_timesheet"].destructive_hint
     print("selfcheck ok")

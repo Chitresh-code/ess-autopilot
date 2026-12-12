@@ -60,8 +60,12 @@ uvx --from git+https://github.com/Chitresh-code/qpilot-local@release qpilot
 | `meeting_recap(meeting, tz="UTC")` | Attendees, meeting chat and transcript of a meeting from the last 30 days. Graph shares these only with the organiser. |
 | `catch_up(since?)` | Unread messages in your Teams chats. |
 | `read_chat(chat_id, since?)` | One chat's messages, oldest first. |
+| `prepare_message(text, chat_id?, to?)` | Drafts a Teams message in an existing chat, or to one person by email address. Returns a draft id and a preview; sends nothing. |
+| `prepare_email(to, subject, body, cc?)` | Drafts a plain-text email. Returns a draft id and a preview; sends nothing. |
+| `send_draft(draft_id, preview)` | Sends a draft exactly as previewed, after the client asks the user to confirm. Drafts last 10 minutes and send once. |
+| `discard_draft(draft_id)` | Deletes a draft without sending it. |
 
-Dates are `YYYY-MM-DD`, times 24h `HH:MM`. Every write previews with `dry_run=True` until called again with `dry_run=false`. The `/timesheet` and `/unread` commands and the `qpilot` rules are agent skills in `skills/`, shipped by the Claude Code, Codex, Copilot and Antigravity plugins.
+Dates are `YYYY-MM-DD`, times 24h `HH:MM`. Every ESS write previews with `dry_run=True` until called again with `dry_run=false`. Messages and email are prepared first and sent by `send_draft`. The `/timesheet` and `/unread` commands and the `qpilot` rules are agent skills in `skills/`, shipped by the Claude Code, Codex, Copilot and Antigravity plugins.
 
 ### Develop
 

@@ -5,16 +5,19 @@ from mcp.types import ToolAnnotations
 
 from qpilot import session as s
 
-INSTRUCTIONS = """Automates BreezingMinds ESS for the signed-in user (timesheets, leave and attendance) and reads their Quarks workspace (calendar, Teams meetings and chats).
+INSTRUCTIONS = """Automates BreezingMinds ESS for the signed-in user (timesheets, leave and attendance) and reads their Quarks workspace (calendar, Teams meetings and chats) and sends Teams messages and email for them.
 If a tool says there is no ESS session or the user is not signed in, call `login` (it may open a browser window for the user to sign in). One login covers ESS and the workspace.
 Write tools (submit_timesheet, edit_timesheet, apply_leave, correct_attendance) preview by default. Show the preview to the user and only call again with dry_run=false after they say yes.
 Dates are YYYY-MM-DD and times are 24h HH:MM. Attendance suggestions are estimates; let the user confirm them.
-To fill a timesheet from meetings, call `plan_timesheet` for the day. If the client shows its form, the user edits and submits there; otherwise show the draft as a table, ask for categories and changes, then show a `submit_timesheet` preview."""
+To fill a timesheet from meetings, call `plan_timesheet` for the day. If the client shows its form, the user edits and submits there; otherwise show the draft as a table, ask for categories and changes, then show a `submit_timesheet` preview.
+Sending is two steps. `prepare_message` or `prepare_email` returns a preview; show it in full, and call `send_draft` with its draft id and preview only after the user says to send it, in a later reply. Never prepare and send in one reply, and never send text the user has not seen. To change a draft, prepare a new one and discard the old."""
 
 # Every ESS tool talks to an outside system, hence open_world_hint on all of them.
 READ = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True)
 EDIT = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True)
+# Sending cannot be undone or safely repeated, so clients that ask before destructive tools ask here.
+SEND = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True)
 
 # An empty Apps extension only advertises MCP Apps support, so clients load the plan_timesheet form;
 # the form and its tool register on `mcp` directly because they live in modules imported after this one.

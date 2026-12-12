@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "qpilot",
   "displayName": "QPilot",
-  "version": "3.6.2",
+  "version": "3.7.0",
   "description": "Your work assistant at Quarks: fill timesheets, apply for leave, fix attendance and catch up on Teams, just by asking. Adds the /timesheet and /unread commands."
 }

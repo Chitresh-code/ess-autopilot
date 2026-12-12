@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-12
+
+### Added
+
+- Sending Teams messages and email in two steps. `prepare_message` (a reply in an existing chat, or a new one-to-one chat by email address) and `prepare_email` (to, cc, subject, plain-text body) store a draft on qpilot-server and return a preview without sending. `send_draft` sends that stored draft once, after asking the user to confirm through MCP elicitation; clients without elicitation rely on their approval prompt for this destructive tool. `discard_draft` deletes a draft. Drafts expire after 10 minutes. Needs qpilot-server 0.5.0, and existing users sign in once more to grant the send permissions.
+
+### Changed
+
+- The `qpilot` and `/unread` skills, server instructions and docs site describe the prepare, preview and send flow instead of saying the workspace is read only.
+
 ## [3.6.2] - 2026-12-12
 
 ### Changed

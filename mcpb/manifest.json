@@ -2,9 +2,9 @@
   "manifest_version": "0.4",
   "name": "qpilot",
   "display_name": "QPilot",
-  "version": "3.6.2",
+  "version": "3.7.0",
   "description": "Your work assistant at Quarks: fill timesheets, apply for leave, fix attendance and catch up on Teams, just by asking.",
-  "long_description": "QPilot takes care of routine HR admin at Quarks, so you can ask for it in plain words.\n\n- **Timesheets**: drafts your day from your calendar meetings, lets you review and adjust it, then files it in BreezingMinds ESS.\n- **Leave**: shows how many days you have left and applies for full days, date ranges or half days.\n- **Attendance**: finds days that need a correction and requests the fix.\n- **Teams and calendar**: summarises unread chats, your agenda and what was said in a meeting.\n\nNothing is filed or sent until you approve it in the chat. You sign in once with your Quarks account in a normal browser window: QPilot never sees your password, and your session stays on your computer.\n\nQPilot keeps itself up to date: restart Claude to get the latest version.",
+  "long_description": "QPilot takes care of routine HR admin at Quarks, so you can ask for it in plain words.\n\n- **Timesheets**: drafts your day from your calendar meetings, lets you review and adjust it, then files it in BreezingMinds ESS.\n- **Leave**: shows how many days you have left and applies for full days, date ranges or half days.\n- **Attendance**: finds days that need a correction and requests the fix.\n- **Teams and calendar**: summarises unread chats, your agenda and what was said in a meeting, and sends Teams messages and email you approve.\n\nNothing is filed or sent until you approve it in the chat. You sign in once with your Quarks account in a normal browser window: QPilot never sees your password, and your session stays on your computer.\n\nQPilot keeps itself up to date: restart Claude to get the latest version.",
   "author": {
     "name": "Chitresh Gyanani",
     "url": "https://github.com/Chitresh-code"
