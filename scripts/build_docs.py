@@ -324,7 +324,7 @@ page("teams.html","Guides","Teams and meetings","Catch up on unread chats, see y
 {APPROVE}
 {h2("limits","Good to know")}
 <ul>
-<li>QPilot can reply in a chat you already have, start a chat with one person, or send a plain email. It cannot add attachments, forward or reply to an email, message a group chat it is not already in, or accept a meeting.</li>
+<li>QPilot can reply in a chat you already have, start a chat with one person by their email address (people outside Quarks too, if Teams lets you chat with them), or send a plain email. It cannot add attachments, forward or reply to an email, message a group chat it is not already in, or accept a meeting.</li>
 <li>A message you have not sent is kept for ten minutes, then thrown away.</li>
 <li>Recaps work for meetings from the last 30 days. Microsoft only shares the transcript and meeting chat with the person who organised the meeting.</li>
 <li>A transcript exists only if someone turned on transcription in the meeting.</li>
@@ -388,9 +388,13 @@ page("troubleshooting.html","Help","Troubleshooting","Fixes for the problems peo
 <p>Your project has closed that day in ESS. Ask for an unlock in ESS, then try again.</p>
 {h2("recap","A meeting recap is empty")}
 <p>Microsoft shares transcripts and meeting chat only with the organiser, and only when transcription was turned on. Meetings older than 30 days are not available.</p>
+{h2("send","A message or email will not send")}
+<ul><li>"You cannot start a Teams chat with yourself": Teams has no chat with yourself. Send yourself an email instead, or pick someone else.</li>
+<li>QPilot asks you to sign in again the first time you send: sending needs one more permission from Microsoft. Ask your assistant to log in to QPilot, then ask it to write the message again.</li>
+<li>"Draft not found, expired or already sent": a written message lasts ten minutes and sends once. Ask QPilot to write it again.</li></ul>
 {h2("more","Still stuck?")}
 <p><a href="{REPO}/issues">Open an issue on GitHub</a> with what you asked and what happened. Leave out personal details.</p>''',
- toc=[("tools","App does not show QPilot"),("signin","Sign-in problems"),("busy","Browser is busy"),("signout","Sign out"),("locked","Locked day"),("recap","Empty recap"),("more","Still stuck?")])
+ toc=[("tools","App does not show QPilot"),("signin","Sign-in problems"),("busy","Browser is busy"),("signout","Sign out"),("locked","Locked day"),("recap","Empty recap"),("send","Message will not send"),("more","Still stuck?")])
 
 # ---------- Privacy ----------
 page("privacy.html","Help","Privacy and security","What QPilot keeps, where it keeps it, and what it never sees.",

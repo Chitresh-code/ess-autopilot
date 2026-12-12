@@ -1,6 +1,6 @@
 {
   "name": "qpilot",
-  "version": "3.7.0",
+  "version": "3.7.1",
   "description": "Your work assistant at Quarks: fill timesheets, apply for leave, fix attendance and catch up on Teams, just by asking. Adds the /timesheet and /unread commands.",
   "author": {
     "name": "Chitresh Gyanani",

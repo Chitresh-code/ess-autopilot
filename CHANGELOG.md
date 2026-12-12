@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.7.1] - 2026-12-12
+
+### Changed
+
+- Docs: Troubleshooting covers messages that will not send (messaging yourself, the one-time sign-in for sending, expired drafts), and the Teams guide says you can message people outside Quarks.
+
 ## [3.7.0] - 2026-12-12
 
 ### Added
